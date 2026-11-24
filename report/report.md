@@ -1,55 +1,57 @@
-# گزارش تمرین دوم شبکه‌های کامپیوتری — کارایی وای‌فای
+# Computer Networks CA2 Report — Wi-Fi Performance
 
-دانشجویان: 810103468 ، 810103561
+Students: 810103468, 810103561
 
-## پارامترهای گروه
+## Group parameters
 
-خروجی دستور `python3 ca2_params.py 810103468 810103561`:
+Output of `python3 ca2_params.py 810103468 810103561`:
 
-| پارامتر | مقدار | معنی |
+| Parameter | Value | Meaning |
 |---|---|---|
-| L | 800 B | طول بار مفید هر فریم |
-| R | 48 Mbps | نرخ ارسال داده (802.11a) |
-| n2 | 5 | تعداد ایستگاه‌ها در فاز ۲ (host[0] کند است) |
-| Rslow | 9 Mbps | نرخ ایستگاه کند |
-| Rfast | 36 Mbps | نرخ سایر ایستگاه‌ها |
-| α | 3.0 | توان افت مسیر |
-| σ | 5 dB | انحراف معیار سایه‌افکنی |
-| v | 2.0 m/s | سرعت راه رفتن |
-| BI | 200 ms | فاصلهٔ بیکن هر دو نقطهٔ دسترسی |
-| nCh | 8 | تعداد کانال‌های پویش‌شده |
-| D | 65 m | فاصلهٔ دو نقطهٔ دسترسی |
+| L | 800 B | payload per frame |
+| R | 48 Mbps | data bitrate (802.11a) |
+| n2 | 5 | stations in phase 2 (host[0] is the slow one) |
+| Rslow | 9 Mbps | bitrate of the slow station |
+| Rfast | 36 Mbps | bitrate of the other stations |
+| α | 3.0 | path-loss exponent |
+| σ | 5 dB | shadowing standard deviation |
+| v | 2.0 m/s | walking speed |
+| BI | 200 ms | beacon interval of both APs |
+| nCh | 8 | number of scanned channels |
+| D | 65 m | distance between the two APs |
+
+> **Note on language.** The prediction tables of Phases 1 and 2 were originally written in Persian and committed before any run of that phase (Phase 1: commit `e0e1c19`; Phase 2: commit `35f3024`). They were later translated to English word for word; no prediction or reasoning was changed. The original text can be checked in those commits.
 
 ---
 
-## فاز ۱ — رقابت در DCF و مدل شکاف‌دار
+## Phase 1 — DCF contention and the slotted model
 
-### جدول پیش‌بینی‌های فاز ۱
+### Phase 1 prediction table
 
-> این جدول (ستون‌های پیش‌بینی و استدلال) پیش از اولین اجرای شبیه‌سازی‌های فاز ۱ نوشته و کامیت شده و پس از آن تغییر نمی‌کند.
-> اعداد مدل از `ca2/phase1/model.py` به دست آمده‌اند:
-> $T_{DATA}=160\,\mu s$ (فریم 831 بایتی در 48 Mbps)، $T_{ACK}=28\,\mu s$ (در 24 Mbps)، DIFS = 34 µs، σ = 9 µs، CWmin = 15، $\tau_0 = 2/17 \approx 0.118$.
+> The prediction and reasoning columns were written and committed before the first Phase 1 simulation run and are not changed afterwards.
+> Model numbers come from `ca2/phase1/model.py`:
+> $T_{DATA}=160\,\mu s$ (831-byte frame at 48 Mbps), $T_{ACK}=28\,\mu s$ (at 24 Mbps), DIFS = 34 µs, σ = 9 µs, CWmin = 15, $\tau_0 = 2/17 \approx 0.118$.
 
-| # | پیش‌بینی | استدلال | نتیجهٔ شبیه‌سازی | دلیل اختلاف |
+| # | Prediction | Reasoning | Simulation result | Reason for difference |
 |---|---|---|---|---|
-| P1-1 | گذردهی یک ایستگاه تنها (n=1) حدود **21.0 Mbps** خواهد بود (کمی کمتر از R=48). | $S_1 = 8L/(DIFS+\bar k\sigma+T_{DATA}+SIFS+T_{ACK}) = 6400/305.5\,\mu s \approx 20.9$ Mbps؛ با $\bar k = 7.5$. سربارهای ثابت (DIFS، عقب‌نشینی، SIFS، ACK و پیش‌درآمد PHY) تقریباً نیمی از زمان را می‌گیرند. | n=1 در Sweep: **20.93 ± 0.02 Mbps** (۵ اجرا). | ✔ درست. اختلاف با فرمول فقط 0.08٪ است؛ میانگین k اندازه‌گیری‌شده در هر اجرا روی هزاران تبادل به 7.5 نزدیک است (در ۶۶ تبادل اجرای Timing برابر 6.86 بود که نوسان آماری نمونهٔ کوچک است). تأخیر انتشار 0.033 µs ناچیز است. |
-| P1-2 | فریم ACK با نرخ **24 Mbps** فرستاده می‌شود، نه 48. | نرخ 48 جزو نرخ‌های اجباری 802.11a نیست (6، 12، 24)؛ پاسخ کنترلی با بالاترین نرخ اجباری کمتر از نرخ داده فرستاده می‌شود. | ✔ ACK با **24 Mbps**، مدت 28 µs. | درست. در ردگیری Timing فاصلهٔ بیکاری پیش از هر DATA منهای DIFS دقیقاً مضرب صحیح 9 µs درمی‌آید فقط اگر $T_{ACK}=28$ باشد (با 48 Mbps می‌شد 24 µs و k غیرصحیح). طول سیگنال ACK روی رسانه 216 بیت = 2 نماد 96 بیتی + 24 بیت میدان SIGNAL، یعنی $N_{DBPS}=96$ ↔ 24 Mbps. |
-| P1-3 | در n=30 گذردهی شبیه‌سازی **خیلی بیشتر** از مدل با $\tau_0$ خواهد بود: مدل حدود 3.1 Mbps می‌دهد ولی شبیه‌سازی را حدود **14 تا 16 Mbps** پیش‌بینی می‌کنیم. | مدل با $\tau_0$ فرض می‌کند پنجرهٔ رقابت همیشه CWmin است؛ در n=30 داریم $\tau_0 \gg 1/n$ و تقریباً همهٔ شکاف‌های غیرخالی برخوردند. در شبیه‌سازی، عقب‌نشینی نمایی دودویی بعد از هر برخورد پنجره را دو برابر می‌کند و τ مؤثر را به سمت حدود 1/n پایین می‌آورد؛ مدل با τ=1/n حدود 16.7 Mbps می‌دهد. چون τ واقعی هنوز کمی بزرگ‌تر از بهینه است، کمی کمتر از آن انتظار داریم. | n=30: **16.80 ± 0.07 Mbps**؛ مدل $\tau_0$ = 3.09 (خطای −81.6٪)؛ مدل $\hat\tau$ = 18.58 (+10.6٪). | جهت پیش‌بینی درست بود (خیلی بیشتر از مدل $\tau_0$)، ولی عدد کمی بالاتر از بازهٔ 14–16 است. دلیل: فرض کرده بودیم τ واقعی کمی **بزرگ‌تر** از 1/n می‌ماند، ولی $\hat\tau(30)=0.0254$ است که **کوچک‌تر** از $1/n=0.033$ است؛ و چون برخورد (194 µs) خیلی گران‌تر از شکاف خالی (9 µs) است، τ کوچک‌تر از 1/n گذردهی را بیشتر می‌کند نه کمتر (بهینهٔ واقعی S در n=30 حدود $\tau^*=0.0094$ است). |
-| P1-4 | منحنی گذردهی شبیه‌سازی با افزایش n پس از یک بیشینهٔ کم‌عمق در n=2 تا 3 فقط **آرام** کاهش می‌یابد، در حالی که مدل $\tau_0$ بعد از n≈5 به‌شدت سقوط می‌کند. | دو اثر متضاد: با n بیشتر شکاف‌های خالی کمتر می‌شوند (سود) و برخوردها بیشتر (زیان). با τ ثابت اثر دوم غالب می‌شود؛ عقب‌نشینی نمایی آن را مهار می‌کند. | بیشینه در **n=2** (21.62 Mbps)، سپس کاهش آرام تا 16.80 در n=30 (−22٪)؛ مدل $\tau_0$ از n≈5 سقوط می‌کند. | ✔ درست. عقب‌نشینی نمایی با افزایش n پنجرهٔ مؤثر را بزرگ می‌کند ($\hat\tau$ از 0.110 در n=2 به 0.025 در n=30) و رشد برخورد را مهار می‌کند. |
-| P1-5 | در سناریوی پنهان، نقطهٔ دسترسی هر دو ایستگاه را می‌شنود ولی ایستگاه‌ها هم را نمی‌شنوند. | با فضای آزاد، Pt = 20 mW و f = 5.17 GHz: توان در 100 متری حدود −73.7 dBm (بالاتر از آستانهٔ −77) و در 200 متری حدود −79.7 dBm (پایین‌تر از آستانه). | Pr در AP = −73.71 dBm، Pr در ایستگاه دیگر = −79.73 dBm. | ✔ درست؛ اولی بالای آستانهٔ −77 و دومی زیر آن است. در ردگیری HiddenTrace هم ایستگاه‌ها فریم‌های هم را نمی‌شنوند ولی ACKهای AP را می‌شنوند. |
-| P1-6 | بدون RTS/CTS: گذردهی کل حدود **8 تا 12 Mbps** (خیلی کمتر از حدود 22 در n=2 معمولی)، سهم دو ایستگاه تقریباً برابر و شاخص جین نزدیک 1 (میانگین روی ۵ تکرار)، ولی با نوسان زیاد بین تکرارها. | حس حامل کار نمی‌کند، پس هر فریم داده‌ای که در بازهٔ آسیب‌پذیر حدود ±160 µs فریم دیگر شروع شود برخورد می‌کند و کل زمان فریم هدر می‌رود. عقب‌نشینی نمایی احتمال برخورد را کم می‌کند ولی به قیمت شکاف‌های خالی زیاد. سناریو متقارن است پس به طور میانگین منصفانه است. | کل **19.26 ± 0.17 Mbps**؛ سهم‌ها در هر اجرا **نابرابر** (مثلاً 3.2 و 16.0)، میانگین جین 0.82 (کمینه 0.69)؛ $\hat p=0.11$. | ✘ نادرست. فرض کرده بودیم هر دو ایستگاه هم‌زمان فعال‌اند و مدام برخورد می‌کنند. در عمل پدیدهٔ **تصاحب کانال** رخ می‌دهد: ایستگاهی که یک‌بار موفق شود CW را به 15 برمی‌گرداند و پشت سر هم می‌فرستد؛ ایستگاه بازنده بعد از هر شکست CW را دو برابر می‌کند (تا 1023) و بیشتر وقت در عقب‌نشینی طولانی است، و هر بار که می‌فرستد تقریباً حتماً با فریم برنده یا ACK نقطهٔ دسترسی تداخل می‌کند. پس بیشتر زمان کانال شبیه n=1 کار می‌کند (S≈S1≈21) و گذردهی کل بالا می‌ماند، ولی انصاف کوتاه‌مدت از بین می‌رود؛ نقش برنده گاهی (بعد از دور ریختن فریم در سقف تکرار و بازنشانی CW) جابه‌جا می‌شود، برای همین سهم‌ها بین اجراها جابه‌جا می‌شوند. |
-| P1-7 | با RTS/CTS: گذردهی کل **کمی بیشتر**، حدود **14 تا 17 Mbps**؛ سهم‌ها برابر و نوسان بین تکرارها کمتر. | CTS نقطهٔ دسترسی NAV ایستگاه پنهان را تنظیم می‌کند؛ برخورد فقط روی RTS کوتاه (28 µs) رخ می‌دهد. سربار هر موفقیت RTS+CTS+2·SIFS = 88 µs است ولی صرفه‌جویی هر برخورد حدود $T_{DATA}-T_{RTS} = 132\,\mu s$ است و در حالت پنهان برخورد زیاد است، پس انتظار سود خالص داریم. سقف ایده‌آل بدون برخورد حدود 6400/(326+67.5) ≈ 16 Mbps است. | کل **14.10 ± 0.04 Mbps** (**−26.8٪** نسبت به بدون RTS)؛ سهم‌ها 7.03 و 7.07، جین 0.999؛ نوسان بین اجراها خیلی کم. | ✘ دربارهٔ گذردهی کل نادرست، دربارهٔ انصاف و پایداری درست. دو اشتباه در استدلال: (۱) احتمال برخورد بدون RTS را خیلی زیاد فرض کرده بودیم، در حالی که به خاطر تصاحب کانال فقط 0.064 برخورد به ازای هر موفقیت رخ می‌دهد، پس صرفه‌جویی (8.4 µs به ازای هر موفقیت) خیلی کمتر از سربار 88 µs است؛ (۲) خود RTSها هم برخورد می‌کنند: احتمال شکست RTS حدود **0.22** است (RTS ایستگاه پنهان را کسی نمی‌شنود و هر دو پس از ACK نقطهٔ دسترسی هم‌زمان عقب‌نشینی را شروع می‌کنند) که هر بار مهلت انتظار CTS و بزرگ شدن CW را هم دارد. مدل سربار ثابت 15.5 Mbps می‌دهد؛ باقی کاهش تا 14.1 سهم همین برخوردهای RTS است. |
-| P1-8 | برای فریم‌های بلندتر یا نرخ پایین‌تر، سود RTS/CTS **بیشتر** می‌شود. | صرفه‌جویی هر برخورد با $T_{DATA}$ رشد می‌کند ولی سربار RTS/CTS تقریباً ثابت است. | مستقیماً شبیه‌سازی نشد؛ با اعداد این سناریو: RTS وقتی سود دارد که $0.064\,(T_{DATA}-28) > 88$، یعنی $T_{DATA} \gtrsim 1400\,\mu s$. | جهت درست است (صرفه‌جویی با $T_{DATA}$ رشد می‌کند و سربار ثابت است)، ولی چون در این سناریو برخورد کم است، آستانهٔ سودمندی خیلی بالاتر از فریم 160 µs ماست (مثلاً فریم 1500 بایتی در 6 تا 9 Mbps). |
+| P1-1 | The throughput of a single station (n=1) will be about **21.0 Mbps** (well below R=48). | $S_1 = 8L/(DIFS+\bar k\sigma+T_{DATA}+SIFS+T_{ACK}) = 6400/305.5\,\mu s \approx 20.9$ Mbps, with $\bar k = 7.5$. The fixed overheads (DIFS, backoff, SIFS, ACK and the PHY preamble) take about half of the time. | n=1 in Sweep: **20.93 ± 0.02 Mbps** (5 runs). | ✔ Correct. Difference from the formula only 0.08%; the measured mean k over thousands of exchanges per run is close to 7.5 (in the 66 exchanges of the Timing run it was 6.86, which is small-sample noise). The 0.033 µs propagation delay is negligible. |
+| P1-2 | The ACK frame is sent at **24 Mbps**, not 48. | 48 is not one of the mandatory 802.11a rates (6, 12, 24); a control response is sent at the highest mandatory rate below the data rate. | ✔ ACK at **24 Mbps**, duration 28 µs. | Correct. In the Timing trace, the idle gap before each DATA minus DIFS is an exact integer multiple of 9 µs only if $T_{ACK}=28$ (at 48 Mbps it would be 24 µs and k would not be an integer). The ACK signal on the medium is 216 bits = 2 symbols of 96 bits + 24-bit SIGNAL field, i.e. $N_{DBPS}=96$ ↔ 24 Mbps. |
+| P1-3 | At n=30 the simulated throughput will be **much higher** than the $\tau_0$ model: the model gives about 3.1 Mbps, but we predict about **14 to 16 Mbps** for the simulation. | The $\tau_0$ model assumes the contention window is always CWmin; at n=30, $\tau_0 \gg 1/n$ and almost every non-idle slot is a collision. In the simulation, binary exponential backoff doubles the window after each collision and pushes the effective τ down to about 1/n; the model with τ=1/n gives about 16.7 Mbps. Since the real τ is still a bit larger than the optimum, we expect a little less than that. | n=30: **16.80 ± 0.07 Mbps**; $\tau_0$ model = 3.09 (error −81.6%); $\hat\tau$ model = 18.58 (+10.6%). | The direction was right (far above the $\tau_0$ model), but the number is slightly above the 14–16 range. Reason: we assumed the real τ stays a bit **larger** than 1/n, but $\hat\tau(30)=0.0254$ is **smaller** than $1/n=0.033$; and since a collision (194 µs) is far more expensive than an idle slot (9 µs), a τ below 1/n increases throughput rather than decreasing it (the true S-optimum at n=30 is about $\tau^*=0.0094$). |
+| P1-4 | As n grows, the simulated throughput curve, after a shallow maximum at n=2 to 3, decreases only **slowly**, whereas the $\tau_0$ model collapses after n≈5. | Two opposing effects: with more n there are fewer idle slots (gain) and more collisions (loss). With a fixed τ the second effect dominates; exponential backoff keeps it in check. | Maximum at **n=2** (21.62 Mbps), then a slow decrease to 16.80 at n=30 (−22%); the $\tau_0$ model collapses from n≈5. | ✔ Correct. Exponential backoff enlarges the effective window as n grows ($\hat\tau$ from 0.110 at n=2 to 0.025 at n=30) and contains the growth of collisions. |
+| P1-5 | In the hidden scenario the AP hears both stations, but the stations do not hear each other. | Free space, Pt = 20 mW, f = 5.17 GHz: power at 100 m about −73.7 dBm (above the −77 threshold) and at 200 m about −79.7 dBm (below the threshold). | Pr at the AP = −73.71 dBm, Pr at the other station = −79.73 dBm. | ✔ Correct; the first is above the −77 threshold and the second below it. In the HiddenTrace trace, the stations also do not hear each other's frames but do hear the AP's ACKs. |
+| P1-6 | Without RTS/CTS: total throughput about **8 to 12 Mbps** (far below the ~22 of a normal n=2), the two stations' shares nearly equal and Jain's index close to 1 (average over 5 repetitions), but with large variation between repetitions. | Carrier sensing does not work, so any data frame starting within the ±160 µs vulnerable window of the other frame collides and the whole frame time is wasted. Exponential backoff lowers the collision probability, but at the cost of many idle slots. The scenario is symmetric, so it is fair on average. | Total **19.26 ± 0.17 Mbps**; shares **unequal** in every run (e.g. 3.2 and 16.0), mean Jain 0.82 (minimum 0.69); $\hat p=0.11$. | ✘ Wrong. We assumed both stations are active at the same time and collide constantly. In practice **channel capture** happens: a station that succeeds once resets CW to 15 and sends back to back; the losing station doubles CW after every failure (up to 1023), spends most of its time in long backoffs, and whenever it does send it almost certainly overlaps the winner's frame or the AP's ACK. So most of the time the channel behaves like n=1 (S≈S1≈21) and total throughput stays high, but short-term fairness is lost; the winner role occasionally switches (after a frame is dropped at the retry limit and CW is reset), which is why the shares swap between runs. |
+| P1-7 | With RTS/CTS: total throughput **slightly higher**, about **14 to 17 Mbps**; equal shares and less variation between repetitions. | The AP's CTS sets the NAV of the hidden station; collisions happen only on the short RTS (28 µs). The overhead per success is RTS+CTS+2·SIFS = 88 µs, but the saving per collision is about $T_{DATA}-T_{RTS} = 132\,\mu s$, and there are many collisions in the hidden case, so we expect a net gain. The ideal collision-free ceiling is about 6400/(326+67.5) ≈ 16 Mbps. | Total **14.10 ± 0.04 Mbps** (**−26.8%** vs. without RTS); shares 7.03 and 7.07, Jain 0.999; very little variation between runs. | ✘ Wrong about total throughput, right about fairness and stability. Two mistakes in the reasoning: (1) we assumed a high collision probability without RTS, but because of channel capture there are only 0.064 collisions per success, so the saving (8.4 µs per success) is far below the 88 µs overhead; (2) the RTS frames themselves collide: the RTS failure probability is about **0.22** (nobody hears the hidden station's RTS, and both start their backoff at the same moment after the AP's ACK), and each failure also costs a CTS timeout and a larger CW. The fixed-overhead model gives 15.5 Mbps; the rest of the drop to 14.1 is due to these RTS collisions. |
+| P1-8 | For longer frames or a lower bitrate, the benefit of RTS/CTS becomes **larger**. | The saving per collision grows with $T_{DATA}$, while the RTS/CTS overhead is roughly constant. | Not simulated directly; with this scenario's numbers, RTS pays off when $0.064\,(T_{DATA}-28) > 88$, i.e. $T_{DATA} \gtrsim 1400\,\mu s$. | The direction is right (the saving grows with $T_{DATA}$ and the overhead is constant), but since collisions are rare in this scenario, the break-even point is far above our 160 µs frame (e.g. a 1500-byte frame at 6 to 9 Mbps). |
 
-### ۱-۱ زمان‌بندی یک تبادل
+### 1-1 Timing of one exchange
 
-همهٔ اعداد این بخش با سلول‌های بخش ۱-۱ در `ca2/phase1/phase1.ipynb` از فایل `results/Timing-#0.elog` استخراج می‌شوند.
+All numbers in this section are extracted from `results/Timing-#0.elog` by the cells of section 1-1 in `ca2/phase1/phase1.ipynb`.
 
-> **[تصویر ۱ — جای‌گذاری شود]** نمودار Sequence Chart فایل `Timing-#0.elog`، ماژول‌های `ap` و `host[0]`، حالت Linear، ۲ تا ۳ تبادل با برچسب DIFS، عقب‌نشینی، DATA، SIFS، ACK.
+> **[Screenshot 1 — to be inserted]** Sequence Chart of `Timing-#0.elog`, modules `ap` and `host[0]`, Linear mode, 2–3 exchanges labelled DIFS, backoff, DATA, SIFS, ACK.
 
-**سؤال ۳-۱.** پارامترهای سناریو (حالت 802.11a، کانال 20 MHz؛ در Qtenv روی `host[0].wlan.mac.dcf.channelAccess` و `...contention` بررسی شود — در فایل `.sca` مقدار `cwMin = -1` یعنی «پیش‌فرض حالت فیزیکی»):
+**Q3-1.** Scenario parameters (802.11a, 20 MHz channel; checked in Qtenv on `host[0].wlan.mac.dcf.channelAccess` and `...contention` — in the `.sca` file `cwMin = -1` means "default of the PHY mode"):
 
-| پارامتر | مقدار |
+| Parameter | Value |
 |---|---|
 | slot (σ) | 9 µs |
 | SIFS | 16 µs |
@@ -57,146 +59,260 @@
 | CWmin | 15 |
 | CWmax | 1023 |
 
-سرآیندهایی که به L = 800 B اضافه می‌شوند (کلیک روی فریم داده در Qtenv): سرآیند LLC (IEEE 802.2) برابر 3 B، سرآیند MAC 802.11 برابر 24 B، دنبالهٔ FCS برابر 4 B. پس $B_{DATA} = 800+3+24+4 = 831$ B و $B_{ACK} = 14$ B.
-تأیید مستقل: طول سیگنال DATA روی رسانه در eventlog برابر 6744 بیت است = 35 نماد OFDM × 192 بیت + 24 بیت میدان SIGNAL، و $\lceil (16+8\cdot 831+6)/192 \rceil = 35$ ✔. برای ACK: 216 بیت = 2 × 96 + 24 ✔.
+Headers added to L = 800 B (clicking the data frame in Qtenv): LLC header (IEEE 802.2) 3 B, 802.11 MAC header 24 B, FCS trailer 4 B. So $B_{DATA} = 800+3+24+4 = 831$ B and $B_{ACK} = 14$ B.
+Independent check: the DATA signal on the medium in the eventlog is 6744 bits = 35 OFDM symbols × 192 bits + 24-bit SIGNAL field, and $\lceil (16+8\cdot 831+6)/192 \rceil = 35$ ✔. For the ACK: 216 bits = 2 × 96 + 24 ✔.
 
-**سؤال ۳-۲.** مدت‌ها (اندازه‌گیری از Sequence Chart/eventlog در برابر محاسبه):
+**Q3-2.** Durations (measured in the Sequence Chart / eventlog vs. computed):
 
-| بازه | اندازه‌گیری‌شده | محاسبه‌شده |
+| Interval | Measured | Computed |
 |---|---|---|
-| DIFS | 34.0 µs (تبادل چهارم با k=0: فاصلهٔ پایان ACK تا شروع DATA) | 16 + 2·9 = 34 µs |
-| عقب‌نشینی | k·9 µs (مثلاً 135 µs برای k=15) | k·σ |
+| DIFS | 34.0 µs (fourth exchange, k=0: end of ACK to start of DATA) | 16 + 2·9 = 34 µs |
+| Backoff | k·9 µs (e.g. 135 µs for k=15) | k·σ |
 | DATA | 160.0 µs | $20 + 4\lceil 6670/192\rceil = 160$ µs |
-| SIFS | 16.0 µs (= 176.03 − 160 − 0.03 انتشار) | 16 µs |
+| SIFS | 16.0 µs (= 176.03 − 160 − 0.03 propagation) | 16 µs |
 | ACK | 28.0 µs | $20 + 4\lceil 134/96\rceil = 28$ µs |
 
-فاصلهٔ شروع DATA تا شروع ACK در همهٔ ۶۶ تبادل دقیقاً 176.033 µs است (0.033 µs تأخیر انتشار 10 متر).
-ACK با نرخ **24 Mbps** فرستاده می‌شود نه 48: فریم‌های پاسخ کنترلی (ACK و CTS) باید با یکی از نرخ‌های مجموعهٔ پایه فرستاده شوند تا هر ایستگاهی بتواند آن‌ها را دریافت کند؛ در INET نرخ پاسخ برابر بالاترین نرخ اجباری 802.11a (6، 12، 24) است که از نرخ دادهٔ دریافتی بیشتر نباشد. 48 اجباری نیست، پس 24.
-تعداد شکاف‌های عقب‌نشینی ($k = (\text{idle} - DIFS)/\sigma$) برای ۵ تبادل پیاپی (تبادل‌های ۲ تا ۶): **15، 5، 0، 3، 11**. اولین فریم k=12 داشت. میانگین k روی ۶۶ تبادل = 6.86.
+The time from the start of DATA to the start of the ACK is exactly 176.033 µs in all 66 exchanges (0.033 µs is the propagation delay over 10 m).
+The ACK is sent at **24 Mbps**, not 48: control response frames (ACK and CTS) must be sent at a rate of the basic rate set so that every station can receive them; in INET the response rate is the highest mandatory 802.11a rate (6, 12, 24) not above the rate of the received data frame. 48 is not mandatory, so 24.
+Number of backoff slots ($k = (\text{idle} - DIFS)/\sigma$) for 5 consecutive exchanges (exchanges 2 to 6): **15, 5, 0, 3, 11**. The first frame had k=12. Mean k over the 66 exchanges = 6.86.
 
-**سؤال ۳-۳.**
+**Q3-3.**
 $$S_1 = \frac{8L}{DIFS + \bar k\sigma + T_{DATA} + SIFS + T_{ACK}} = \frac{6400}{34 + 67.5 + 160 + 16 + 28} = \frac{6400}{305.5} = 20.95\ \text{Mbps}$$
-با $\bar k = CW_{min}/2 = 7.5$ (k یکنواخت روی 0..15). شبیه‌سازی (n=1 از Sweep، ۵ اجرا): **20.93 ± 0.02 Mbps** — اختلاف 0.08٪. تنها فرض‌هایی که دقیقاً برقرار نیستند: میانگین نمونه‌ای k روی هزاران تبادل کمی با 7.5 فرق دارد، و تأخیر انتشار (0.03 µs در هر جهت) در فرمول نیست؛ سهم هر دو کمتر از 0.1٪ است.
+with $\bar k = CW_{min}/2 = 7.5$ (k uniform on 0..15). Simulation (n=1 from Sweep, 5 runs): **20.93 ± 0.02 Mbps** — a difference of 0.08%. The only assumptions that do not hold exactly: the sample mean of k over thousands of exchanges differs slightly from 7.5, and the propagation delay (0.03 µs each way) is not in the formula; each contributes less than 0.1%.
 
-### ۱-۲ مدل شکاف‌دار
+### 1-2 The slotted model
 
-**سؤال ۳-۴.** با $\tau_0 = 2/(CW_{min}+2) = 0.1176$، $T_s = DIFS+T_{DATA}+SIFS+T_{ACK} = 238$ µs و $T_c = DIFS + T_{DATA} = 194$ µs:
+**Q3-4.** With $\tau_0 = 2/(CW_{min}+2) = 0.1176$, $T_s = DIFS+T_{DATA}+SIFS+T_{ACK} = 238$ µs and $T_c = DIFS + T_{DATA} = 194$ µs:
 
 ![model](../ca2/phase1/model_S_vs_n.png)
 
-- در n=1: $P_{idle} = 1-\tau$، $P_s = \tau$، $P_c = 0$ ⇒ $S = \frac{\tau\cdot 8L}{(1-\tau)\sigma + \tau T_s} = \frac{8L}{\frac{1-\tau}{\tau}\sigma + T_s}$، و $\frac{1-\tau_0}{\tau_0} = \frac{CW_{min}}{2} = 7.5$، پس دقیقاً همان $S_1 = 20.949$ Mbps است.
-- بیشینهٔ مدل $\tau_0$ در **n = 2** است (22.48 Mbps).
-- دو اثر متضاد: با افزایش n احتمال شکاف خالی $(1-\tau)^n$ کم می‌شود (زمان تلف‌شدهٔ عقب‌نشینی کمتر، سود)، ولی احتمال برخورد زیاد می‌شود و هر برخورد 194 µs را هدر می‌دهد (زیان). از n=1 به 2 اثر اول غالب است؛ بعد از آن اثر دوم، و چون τ ثابت است، برای n بزرگ تقریباً همهٔ شکاف‌های غیرخالی برخوردند (n=30: 3.09، n=50: 0.42 Mbps).
+- At n=1: $P_{idle} = 1-\tau$, $P_s = \tau$, $P_c = 0$ ⇒ $S = \frac{\tau\cdot 8L}{(1-\tau)\sigma + \tau T_s} = \frac{8L}{\frac{1-\tau}{\tau}\sigma + T_s}$, and $\frac{1-\tau_0}{\tau_0} = \frac{CW_{min}}{2} = 7.5$, so it is exactly $S_1 = 20.949$ Mbps.
+- The $\tau_0$ model has its maximum at **n = 2** (22.48 Mbps).
+- Two opposing effects: as n grows, the idle-slot probability $(1-\tau)^n$ falls (less time wasted in backoff, a gain), but the collision probability rises and each collision wastes 194 µs (a loss). From n=1 to 2 the first effect dominates; after that the second, and since τ is fixed, for large n almost every non-idle slot is a collision (n=30: 3.09, n=50: 0.42 Mbps).
 
-**سؤال ۳-۵.** $f(\tau) = n\tau(1-\tau)^{n-1}$:
+**Q3-5.** $f(\tau) = n\tau(1-\tau)^{n-1}$:
 $$f'(\tau) = n(1-\tau)^{n-2}\big[(1-\tau) - (n-1)\tau\big] = n(1-\tau)^{n-2}(1-n\tau) = 0 \Rightarrow \tau = 1/n$$
-(برای τ<1/n مشتق مثبت و بعد از آن منفی است، پس بیشینه است.) مقدار بیشینه $P_s^{max} = (1-1/n)^{n-1}$ که از 0.5 در n=2 به 0.374 در n=30 و در حد به $1/e \approx 0.368$ می‌رسد. گذردهی مدل با τ=1/n: n=10: 16.92، n=30: 16.68 و در حد حدود **16.57 Mbps**.
-نکته: τ=1/n احتمال موفقیت در هر شکاف را بیشینه می‌کند، نه S را؛ چون شکاف خالی (9 µs) خیلی ارزان‌تر از برخورد (194 µs) است، τ بهینه برای S کوچک‌تر است (عددی: n=30 ⇒ $\tau^* = 0.0094$، $n\tau^* \approx 0.28$، S = 21.4 Mbps). به همین دلیل برای n ≤ 8 منحنی $\tau_0$ بالای منحنی 1/n است.
-از **n ≥ 9** داریم $\tau_0 > 1/n$ (چون $1/\tau_0 = 8.5$): ایستگاه‌ها بیش از حد تهاجمی‌اند، شکاف‌ها بیشتر برخوردی‌اند و گذردهی مدل $\tau_0$ سقوط می‌کند.
-عقب‌نشینی نمایی دودویی بدون دانستن n: هر برخورد CW را دو برابر می‌کند، پس τ هر ایستگاه به احتمال برخوردی که «می‌بیند» واکنش نشان می‌دهد. هرچه n بیشتر، برخورد بیشتر، CW میانگین بزرگ‌تر و τ کوچک‌تر؛ این یک حلقهٔ بازخورد است که τ را تقریباً متناسب با 1/n پایین می‌آورد (در CwTrace با n=10 مقادیر CW از 15 تا 1023 همه دیده می‌شوند).
+(The derivative is positive for τ<1/n and negative after it, so this is a maximum.) The maximum is $P_s^{max} = (1-1/n)^{n-1}$, which goes from 0.5 at n=2 to 0.374 at n=30 and tends to $1/e \approx 0.368$. Model throughput with τ=1/n: n=10: 16.92, n=30: 16.68, and in the limit about **16.57 Mbps**.
+Note: τ=1/n maximizes the success probability per slot, not S; since an idle slot (9 µs) is much cheaper than a collision (194 µs), the τ that maximizes S is smaller (numerically: n=30 ⇒ $\tau^* = 0.0094$, $n\tau^* \approx 0.28$, S = 21.4 Mbps). This is why for n ≤ 8 the $\tau_0$ curve lies above the 1/n curve.
+For **n ≥ 9** we have $\tau_0 > 1/n$ (since $1/\tau_0 = 8.5$): stations are too aggressive, slots are mostly collisions, and the $\tau_0$ model's throughput collapses.
+How binary exponential backoff pushes τ toward the right value without knowing n: every collision doubles CW, so each station's τ reacts to the collision probability it "sees". The larger n, the more collisions, the larger the mean CW and the smaller τ; this feedback loop brings τ down roughly in proportion to 1/n (in CwTrace with n=10, all CW values from 15 to 1023 occur).
 
-**پیش‌بینی پیش از ۱-۳:** ردیف‌های P1-3 و P1-4 جدول پیش‌بینی.
+**Prediction before 1-3:** rows P1-3 and P1-4 of the prediction table.
 
-### ۱-۳ مقایسهٔ مدل و شبیه‌سازی
+### 1-3 Model vs. simulation
 
-پیکربندی `Sweep` (پایین `omnetpp.ini` فاز ۱):
+The `Sweep` config (bottom of the Phase 1 `omnetpp.ini`):
 ```ini
 [Config Sweep]
 *.n = ${n=1,2,3,5,8,10,15,20,25,30}
 repeat = 5
 ```
-اجرا با `opp_runall -j8 inet -u Cmdenv -n .. -c Sweep omnetpp.ini` (۵۰ اجرا).
+Run with `opp_runall -j8 inet -u Cmdenv -n .. -c Sweep omnetpp.ini` (50 runs).
 
-> **[تصویر ۲ — جای‌گذاری شود]** نمودار S بر حسب n با بازهٔ اطمینان در Analysis Tool محیط IDE.
+> **[Screenshot 2 — to be inserted]** S vs. n with confidence intervals in the IDE's Analysis Tool.
 
-**سؤال ۳-۶.** هر بار که ایستگاه یک فریم داده را می‌فرستد یک «تلاش» است. $N_{first}$ تعداد فریم‌هایی است که در اولین تلاش فرستاده شده‌اند و $N_{retry}$ تعداد ارسال‌های تکراری؛ پس مخرج $N_{retry}+N_{first}$ تعداد کل تلاش‌هاست. تلاشی شکست خورده که بعدش یا تکرار آمده (یک $N_{retry}$) یا فریم در سقف تکرار دور ریخته شده (یک $N_{drop}$)؛ پس صورت تعداد تلاش‌های ناموفق است. در این سناریو تنها دلیل شکست برخورد است (کانال بدون خطا، همه هم را می‌شنوند)، پس نسبت تلاش‌های ناموفق به کل تلاش‌ها برآوردی از p = احتمال برخورد یک تلاش است.
+**Q3-6.** Every time a station transmits a data frame is one "attempt". $N_{first}$ counts frames sent on their first attempt and $N_{retry}$ counts retransmissions, so the denominator $N_{retry}+N_{first}$ is the total number of attempts. An attempt failed if it was followed either by a retransmission (one $N_{retry}$) or by the frame being dropped at the retry limit (one $N_{drop}$), so the numerator is the number of failed attempts. In this scenario the only cause of failure is a collision (error-free channel, everyone hears everyone), so the ratio of failed attempts to all attempts estimates p = the probability that an attempt collides.
 
-**سؤال ۳-۷.**
+**Q3-7.**
 
 ![sweep](../ca2/phase1/sweep_vs_model.png)
 
-| n | S شبیه‌سازی (Mbps) | $\hat p$ | $\hat\tau$ | 1/n | مدل $\tau_0$ | مدل $\hat\tau$ | خطای $\tau_0$ | خطای $\hat\tau$ |
+| n | Simulated S (Mbps) | $\hat p$ | $\hat\tau$ | 1/n | $\tau_0$ model | $\hat\tau$ model | $\tau_0$ error | $\hat\tau$ error |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 20.93 ± 0.02 | 0 | – | 1 | 20.95 | 20.95 | +0.1٪ | +0.1٪ |
-| 2 | 21.62 ± 0.04 | 0.110 | 0.110 | 0.500 | 22.48 | 22.35 | +4.0٪ | +3.4٪ |
-| 3 | 21.41 ± 0.03 | 0.178 | 0.093 | 0.333 | 22.26 | 22.24 | +4.0٪ | +3.9٪ |
-| 5 | 20.71 ± 0.03 | 0.262 | 0.073 | 0.200 | 20.61 | 21.77 | −0.5٪ | +5.2٪ |
-| 8 | 19.83 ± 0.06 | 0.337 | 0.057 | 0.125 | 17.51 | 21.12 | −11.7٪ | +6.5٪ |
-| 10 | 19.37 ± 0.05 | 0.369 | 0.050 | 0.100 | 15.46 | 20.77 | −20.2٪ | +7.3٪ |
-| 15 | 18.47 ± 0.06 | 0.430 | 0.039 | 0.067 | 10.93 | 20.04 | −40.8٪ | +8.5٪ |
-| 20 | 17.80 ± 0.04 | 0.471 | 0.033 | 0.050 | 7.41 | 19.46 | −58.4٪ | +9.3٪ |
-| 25 | 17.23 ± 0.06 | 0.503 | 0.029 | 0.040 | 4.85 | 18.97 | −71.8٪ | +10.1٪ |
-| 30 | 16.80 ± 0.07 | 0.526 | 0.025 | 0.033 | 3.09 | 18.58 | −81.6٪ | +10.6٪ |
+| 1 | 20.93 ± 0.02 | 0 | – | 1 | 20.95 | 20.95 | +0.1% | +0.1% |
+| 2 | 21.62 ± 0.04 | 0.110 | 0.110 | 0.500 | 22.48 | 22.35 | +4.0% | +3.4% |
+| 3 | 21.41 ± 0.03 | 0.178 | 0.093 | 0.333 | 22.26 | 22.24 | +4.0% | +3.9% |
+| 5 | 20.71 ± 0.03 | 0.262 | 0.073 | 0.200 | 20.61 | 21.77 | −0.5% | +5.2% |
+| 8 | 19.83 ± 0.06 | 0.337 | 0.057 | 0.125 | 17.51 | 21.12 | −11.7% | +6.5% |
+| 10 | 19.37 ± 0.05 | 0.369 | 0.050 | 0.100 | 15.46 | 20.77 | −20.2% | +7.3% |
+| 15 | 18.47 ± 0.06 | 0.430 | 0.039 | 0.067 | 10.93 | 20.04 | −40.8% | +8.5% |
+| 20 | 17.80 ± 0.04 | 0.471 | 0.033 | 0.050 | 7.41 | 19.46 | −58.4% | +9.3% |
+| 25 | 17.23 ± 0.06 | 0.503 | 0.029 | 0.040 | 4.85 | 18.97 | −71.8% | +10.1% |
+| 30 | 16.80 ± 0.07 | 0.526 | 0.025 | 0.033 | 3.09 | 18.58 | −81.6% | +10.6% |
 
 ![tau](../ca2/phase1/tau_hat.png)
 
-- $\hat\tau$ در همهٔ n≥2 خیلی کوچک‌تر از $\tau_0 = 0.118$ است و با افزایش n تقریباً مثل 1/n کم می‌شود ولی همیشه **زیر** 1/n می‌ماند (n=30: 0.025 در برابر 0.033).
-- مدل با $\hat\tau$ خیلی نزدیک‌تر است: در n=30 خطای نسبی مدل $\tau_0$ برابر **−81.6٪** و خطای مدل $\hat\tau$ برابر **+10.6٪** است.
-- معنی برای BEB: خطای بزرگ مدل $\tau_0$ تقریباً تماماً از فرض «پنجرهٔ ثابت CWmin» است. عقب‌نشینی نمایی τ را بدون دانستن n به ناحیهٔ مناسب می‌برد؛ و چون τ بهینهٔ واقعی S حتی از 1/n هم کوچک‌تر است، این‌که $\hat\tau$ زیر 1/n است به نفع گذردهی است. شیب ملایم کاهش S شبیه‌سازی (21.6 → 16.8) نتیجهٔ همین خودتنظیمی است.
-- مدل $\hat\tau$ کمی بیش‌برآورد دارد (3٪ تا 11٪، با n بیشتر می‌شود)؛ طبق صورت تمرین فقط گزارش می‌شود.
+- For all n≥2, $\hat\tau$ is far below $\tau_0 = 0.118$ and falls roughly like 1/n as n grows, but always stays **below** 1/n (n=30: 0.025 vs. 0.033).
+- The $\hat\tau$ model is much closer: at n=30 the relative error of the $\tau_0$ model is **−81.6%** and that of the $\hat\tau$ model **+10.6%**.
+- What this says about BEB: the large error of the $\tau_0$ model comes almost entirely from the "fixed window CWmin" assumption. Exponential backoff brings τ into the right region without knowing n; and since the S-optimal τ is even smaller than 1/n, $\hat\tau$ being below 1/n helps throughput. The gentle decline of the simulated S (21.6 → 16.8) is the result of this self-tuning.
+- The $\hat\tau$ model slightly overestimates (3% to 11%, growing with n); as the assignment says, this is only reported.
 
-### ۱-۴ پایانهٔ پنهان و RTS/CTS
+### 1-4 Hidden terminal and RTS/CTS
 
-**سؤال ۳-۸.** توان فرستنده 20 mW = 13.01 dBm و فرکانس مرکزی کانال 8 برابر 5.17 GHz (هر دو در Qtenv روی `radio.transmitter` بررسی شود)، پس λ = c/f = 5.80 cm. با فضای آزاد $P_r = P_t(\lambda/4\pi d)^2$:
-- در نقطهٔ دسترسی (d = 100 m): **−73.71 dBm** > −77 dBm ⇒ قابل دریافت و حس.
-- در ایستگاه دیگر (d = 200 m): **−79.73 dBm** < −77 dBm ⇒ نه دریافت می‌شود و نه کانال را مشغول نشان می‌دهد.
-پس نقطهٔ دسترسی هر دو را می‌شنود ولی ایستگاه‌ها از هم پنهان‌اند. پیش‌بینی گذردهی‌ها: ردیف‌های P1-5 تا P1-7.
+**Q3-8.** Transmit power 20 mW = 13.01 dBm and the center frequency of channel 8 is 5.17 GHz (both checked in Qtenv on `radio.transmitter`), so λ = c/f = 5.80 cm. With free space $P_r = P_t(\lambda/4\pi d)^2$:
+- At the AP (d = 100 m): **−73.71 dBm** > −77 dBm ⇒ received and sensed.
+- At the other station (d = 200 m): **−79.73 dBm** < −77 dBm ⇒ neither received nor does it mark the channel busy.
+So the AP hears both, but the stations are hidden from each other. Throughput predictions: rows P1-5 to P1-7.
 
-**سؤال ۳-۹.** ۵ تکرار برای هر حالت (`Hidden`):
+**Q3-9.** 5 repetitions of each case (`Hidden`):
 
-| حالت | گذردهی کل (Mbps) | host[0] | host[1] | جین (میانگین / کمینه) | $\hat p$ |
+| Case | Total throughput (Mbps) | host[0] | host[1] | Jain (mean / min) | $\hat p$ |
 |---|---|---|---|---|---|
-| بدون RTS/CTS | 19.26 ± 0.17 | 7.81 | 11.44 | 0.821 / 0.694 | 0.113 |
-| با RTS/CTS | 14.10 ± 0.04 | 7.03 | 7.07 | 0.999 / 0.998 | 0.004* |
+| Without RTS/CTS | 19.26 ± 0.17 | 7.81 | 11.44 | 0.821 / 0.694 | 0.113 |
+| With RTS/CTS | 14.10 ± 0.04 | 7.03 | 7.07 | 0.999 / 0.998 | 0.004* |
 
-جزئیات هر اجرا بدون RTS (host[0] / host[1]): 5.20/14.04، 4.78/14.29، 11.73/7.63، 14.11/5.30، 3.22/15.96 — در هر اجرا یک ایستگاه غالب است و کدام ایستگاه، تصادفی است.
-\* با RTS/CTS شاخص $\hat p$ فقط تکرار فریم داده را می‌شمارد که تقریباً صفر است؛ احتمال شکست RTS = 1 − (تعداد موفقیت)/(تعداد RTS ارسالی) = **0.222** است.
-(گذردهی هر ایستگاه از `packetReceivedFromPeer:count` همان ایستگاه؛ با RTS/CTS تقسیم بر 2 چون CTS و ACK هر دو شمرده می‌شوند. جمع دو ایستگاه با شمارندهٔ `ap.sink` برابر است.)
+Per-run values without RTS (host[0] / host[1]): 5.20/14.04, 4.78/14.29, 11.73/7.63, 14.11/5.30, 3.22/15.96 — in every run one station dominates, and which one is random.
+\* With RTS/CTS, $\hat p$ counts only data-frame retries, which are almost zero; the RTS failure probability = 1 − (successes)/(RTS sent) = **0.222**.
+(Per-station throughput from that station's `packetReceivedFromPeer:count`; with RTS/CTS divided by 2 because both CTS and ACK are counted. The sum of the two stations equals the `ap.sink` counter.)
 
-> **[تصویر ۳ — جای‌گذاری شود]** `HiddenTrace-rtsThreshold=3000B-#0.elog`: برخورد دو فریم داده در نقطهٔ دسترسی (مثلاً حدود t = 2.70 ms: host[0] وسط فریم host[1] شروع می‌کند).
-> **[تصویر ۴ — جای‌گذاری شود]** `HiddenTrace-rtsThreshold=100B-#0.elog`: ایستگاه دوم فقط CTS نقطهٔ دسترسی را می‌گیرد، NAV تنظیم می‌کند و بدون دریافت دادهٔ ایستگاه اول ساکت می‌ماند.
+> **[Screenshot 3 — to be inserted]** `HiddenTrace-rtsThreshold=3000B-#0.elog`: two data frames collide at the AP (e.g. around t = 2.70 ms: host[0] starts in the middle of host[1]'s frame).
+> **[Screenshot 4 — to be inserted]** `HiddenTrace-rtsThreshold=100B-#0.elog`: the second station receives only the AP's CTS, sets its NAV and stays silent without receiving the first station's data.
 
-**آیا RTS/CTS گذردهی کل را زیاد کرد؟ نه** — 26.8٪ کم کرد. آنچه بهتر شد **انصاف و پیش‌بینی‌پذیری** است: بدون RTS پدیدهٔ تصاحب کانال داریم (ایستگاه برنده با CW=15 پشت سر هم می‌فرستد؛ بازنده با هر شکست CW را دو برابر می‌کند و بیشتر وقت در عقب‌نشینی طولانی است و وقتی می‌فرستد تقریباً همیشه با DATA برنده یا ACK نقطهٔ دسترسی هم‌پوشانی دارد)؛ جین تا 0.69 پایین می‌آید. با RTS/CTS، CTS و ACKِ نقطهٔ دسترسی که هر دو ایستگاه می‌شنوند آن‌ها را هم‌گام می‌کند، برخورد فقط روی RTS کوتاه است و هیچ ایستگاهی برای مدت طولانی بیرون نمی‌ماند: جین 0.999 و بازهٔ اطمینان گذردهی کل چهار برابر باریک‌تر.
+**Did RTS/CTS increase total throughput? No** — it decreased it by 26.8%. What improved is **fairness and predictability**: without RTS we have channel capture (the winner sends back to back with CW=15; the loser doubles CW with every failure, spends most of its time in long backoffs, and when it does send it almost always overlaps the winner's DATA or the AP's ACK); Jain drops as low as 0.69. With RTS/CTS, the AP's CTS and ACK, which both stations hear, keep them in step, collisions only hit the short RTS, and no station is locked out for long: Jain 0.999 and a confidence interval of the total four times narrower.
 
-**سؤال ۳-۱۰.** با $T_{RTS} = T_{CTS} = 28$ µs (24 Mbps):
-- سربار به ازای هر موفقیت: $T_{RTS} + T_{CTS} + 2\,SIFS = 28+28+32 = 88$ µs.
-- صرفه‌جویی به ازای هر برخورد: برخورد به جای $T_{DATA}$ فقط $T_{RTS}$ هدر می‌دهد: $160 - 28 = 132$ µs.
-- بدون RTS، $\hat p = 0.113$ ⇒ تلاش ناموفق به ازای هر موفقیت $\hat p/(1-\hat p) = 0.128$ و چون هر برخورد دو فریم را خراب می‌کند **0.064 برخورد به ازای هر موفقیت**.
-- صرفه‌جویی مورد انتظار = 0.064 × 132 = **8.4 µs** در برابر سربار **88 µs** ⇒ زیان خالص حدود 79.6 µs به ازای هر فریم. بدون RTS هر فریم تحویلی 332.3 µs زمان کانال می‌گیرد ⇒ انتظار $6400/(332.3+79.6) = 15.5$ Mbps (−19٪).
-- اندازه‌گیری: 14.10 Mbps (−26.8٪). بقیهٔ اختلاف از برخورد خود RTSهاست (احتمال 0.22)، که در محاسبهٔ بالا صفر فرض شده بود: هر شکست RTS زمان RTS + مهلت انتظار CTS را هدر می‌دهد و CW را بزرگ می‌کند.
-- برای فریم‌های بلندتر یا نرخ پایین‌تر، $T_{DATA}$ و در نتیجه صرفه‌جویی هر برخورد بزرگ می‌شود ولی سربار ثابت می‌ماند (RTS/CTS با نرخ پایه)؛ با 0.064 برخورد به ازای موفقیت، از حدود $T_{DATA} > 1400$ µs سود خالص داریم. در سناریوهایی که برخورد پنهان بیشتر است (ایستگاه‌های بیشتر، بدون تصاحب کانال) این آستانه پایین‌تر است.
+**Q3-10.** With $T_{RTS} = T_{CTS} = 28$ µs (24 Mbps):
+- Overhead per success: $T_{RTS} + T_{CTS} + 2\,SIFS = 28+28+32 = 88$ µs.
+- Saving per collision: a collision wastes only $T_{RTS}$ instead of $T_{DATA}$: $160 - 28 = 132$ µs.
+- Without RTS, $\hat p = 0.113$ ⇒ failed attempts per success $\hat p/(1-\hat p) = 0.128$, and since each collision destroys two frames, **0.064 collisions per success**.
+- Expected saving = 0.064 × 132 = **8.4 µs** vs. an overhead of **88 µs** ⇒ net loss of about 79.6 µs per frame. Without RTS each delivered frame takes 332.3 µs of channel time ⇒ expected $6400/(332.3+79.6) = 15.5$ Mbps (−19%).
+- Measured: 14.10 Mbps (−26.8%). The rest of the difference comes from collisions of the RTS frames themselves (probability 0.22), which the calculation above assumed to be zero: each RTS failure wastes the RTS plus the CTS timeout and enlarges CW.
+- For longer frames or a lower bitrate, $T_{DATA}$ and thus the saving per collision grow while the overhead stays fixed (RTS/CTS at the basic rate); with 0.064 collisions per success, the net gain starts at about $T_{DATA} > 1400$ µs. In scenarios with more hidden-node collisions (more stations, no channel capture) this threshold is lower.
 
 ---
 
-## فاز ۲ — ناهنجاری کارایی و انصاف زمان هوا
+## Phase 2 — Performance anomaly and airtime fairness
 
-### جدول پیش‌بینی‌های فاز ۲
+### Phase 2 prediction table
 
-> این جدول (ستون‌های پیش‌بینی و استدلال) پیش از اولین اجرای شبیه‌سازی‌های فاز ۲ نوشته و کامیت شده و پس از آن تغییر نمی‌کند.
-> اعداد از `ca2/phase2/model.py`: n = 5، host[0] با 9 Mbps و بقیه با 36 Mbps، L = 800 B.
-> فرض فریم: L + UDP 8 + IPv4 20 + LLC/SNAP 8 + MAC 24 + FCS 4 = **864 B** ⇒ $T_{DATA}$ = **792 µs** (کند) و **216 µs** (سریع)؛ ACK کند با 6 Mbps = **44 µs** و ACK سریع با 24 Mbps = **28 µs**.
-> زمان کانال هر فریم بدون برخورد: $c_j = DIFS + 7.5\sigma + T_{DATA,j} + SIFS + T_{ACK,j}$ ⇒ 953.5 µs (کند)، 361.5 µs (سریع).
+> The prediction and reasoning columns were written and committed before the first Phase 2 simulation run and are not changed afterwards.
+> Numbers from `ca2/phase2/model.py`: n = 5, host[0] at 9 Mbps and the others at 36 Mbps, L = 800 B.
+> Frame assumption: L + UDP 8 + IPv4 20 + LLC/SNAP 8 + MAC 24 + FCS 4 = **864 B** ⇒ $T_{DATA}$ = **792 µs** (slow) and **216 µs** (fast); slow ACK at 6 Mbps = **44 µs**, fast ACK at 24 Mbps = **28 µs**.
+> Channel time per frame without collisions: $c_j = DIFS + 7.5\sigma + T_{DATA,j} + SIFS + T_{ACK,j}$ ⇒ 953.5 µs (slow), 361.5 µs (fast).
 
-| # | پیش‌بینی | استدلال | نتیجهٔ شبیه‌سازی | دلیل اختلاف |
+| # | Prediction | Reasoning | Simulation result | Reason for difference |
 |---|---|---|---|---|
-| P2-1 | MPDU = 864 B؛ $T_{DATA}$ = 792 / 216 µs؛ $T_{ACK}$ = 44 / 28 µs (کند / سریع). | سرآیندهای UDP، IP، LLC/SNAP، MAC و FCS روی L؛ ACK با بالاترین نرخ اجباری (6، 12، 24) که از نرخ داده بیشتر نیست: 9 ⇒ 6 و 36 ⇒ 24. | | |
-| P2-2 | **Uplink**: گذردهی هر پنج ایستگاه تقریباً **برابر**، حدود **2.5 Mbps** (کل حدود 12.4)؛ کند حدود 3.3 برابر هر ایستگاه سریع زمان هوا مصرف می‌کند؛ جین گذردهی ≈ 1 و جین زمان هوا ≈ 0.72. | DCF به هر ایستگاه به طور میانگین **تعداد فرصت ارسال برابر** می‌دهد، نه زمان برابر؛ پس تعداد فریم برابر و زمان هوای هر فریم کند 852 µs در برابر 260 µs. عدد کل با مدل شکاف‌دار و $\hat\tau(5)=0.073$ از فاز ۱ و طول برخورد میانگین (برخورد با فریم کند طولانی است) تخمین زده شده. | | |
-| P2-3 | **DownlinkFifo**: هر ایستگاه **2.67 Mbps**، کل **13.34 Mbps**؛ $a_{slow}$ = 0.355 و $a_{fast}$ = 0.108؛ ایستگاه کند **45٪** زمان هوای مشغول را می‌گیرد؛ جین گذردهی ≈ 1 و جین زمان هوا ≈ **0.72**. | فقط AP دادهٔ بی‌سیم می‌فرستد پس برخورد نداریم (ACKها پس از SIFS می‌آیند و کسی در SIFS رقابت نمی‌کند). صف FIFO مشترک با ورودی برابر ⇒ تعداد فریم برابر ⇒ $S = 8L/\sum_j c_j = 6400/2399.5$. | | |
-| P2-4 | بدون ایستگاه کند (۴ سریع) هر ایستگاه سریع **4.43 Mbps** می‌گرفت ⇒ ایستگاه کند گذردهی هر سریع را **39.7٪** کم می‌کند. | همان فرمول با $\sum_j c_j = 4 \times 361.5$. | | |
-| P2-5 | **DownlinkAirtime** (Q4-4): فرمول $S_i = \dfrac{8L}{T_{DATA,i}\sum_j c_j/T_{DATA,j}}$ ⇒ کند **1.02 Mbps**، سریع **3.75 Mbps**، کل **16.03 Mbps** (**+20.2٪** نسبت به FIFO)، ایستگاه کند **−61.6٪**؛ جین گذردهی ≈ **0.90**، جین زمان هوا ≈ **0.998**. | اگر هر ایستگاه زمان داده $A$ برابر بگیرد، $N_i = A/T_{DATA,i}$ و کل زمان $T = A\sum_j c_j/T_{DATA,j}$. زمان آزادشده از ایستگاه کند (که نرخ مؤثرش در هر میکروثانیه کمتر است) به ایستگاه‌های سریع می‌رسد، پس کل بالا می‌رود. جین زمان هوا دقیقاً 1 نمی‌شود چون هزینه فقط $T_{DATA}$ است ولی $a_i$ شامل SIFS + ACK است و سهم ACK کند (44 + 16 روی 792) با سریع (28 + 16 روی 216) فرق دارد. | | |
-| P2-6 | تأخیر سرتاسری (Q4-7): FIFO برای **همهٔ** ایستگاه‌ها حدود **48 ms**؛ Airtime: کند حدود **313 ms** و سریع حدود **85 ms**. | قانون لیتل با صف همیشه پر: $W = Q/\lambda$. FIFO: Q = 100 و λ کل = 2084 فریم در ثانیه، همه در یک صف. Airtime: Q = 50 برای هر ایستگاه، λ کند = 160 و λ سریع = 586 فریم در ثانیه. سیم 1 Gbps ناچیز است. | | |
-| P2-7 | بار کم کند با **FIFO** (Q4-8): ایستگاه کند **تقریباً هیچ** نمی‌گیرد (چند فریم در ثانیه از 40)؛ هر سریع حدود **4.43 Mbps**؛ تأخیر فریم‌های رسیدهٔ host[0] حدود **36 ms**. | صف مشترک drop-tail با چهار جریان اشباع همیشه پر است؛ هر جای خالی که با خروج یک فریم باز می‌شود تقریباً همیشه با فریم سریع پر می‌شود (احتمال کند 40 / 80040). فریم‌هایی که وارد می‌شوند پشت 100 فریم منتظر می‌مانند: 100 / 2766. | | |
-| P2-8 | بار کم کند با **Airtime**: ایستگاه کند **همهٔ** بار خود (**0.256 Mbps**) را می‌گیرد؛ هر سریع حدود **4.26 Mbps**؛ تأخیر host[0] فقط **چند میلی‌ثانیه** (حدود 2 تا 9 ms). | صف جدا ⇒ بار کم دور ریخته نمی‌شود. تقاضای زمان هوای کند (40 × 953.5 µs ≈ 3.8٪) خیلی کمتر از سهم منصفانه (20٪) است؛ زمان‌بند فقط سقف می‌گذارد، و زمان استفاده‌نشده به بقیه می‌رسد. تأخیر: صف خالی اعتبار صفر دارد، پس یک تا دو دور DRR (هر دور حدود 4.3 ms) صبر می‌کند. | | |
-| P2-9 | زمان‌بندی صف AP **نمی‌تواند** ناهنجاری uplink را درست کند. | در uplink هر ایستگاه خودش با DCF تصمیم می‌گیرد کی بفرستد؛ صف‌های AP خالی‌اند و AP هیچ کنترلی روی ارسال ایستگاه‌ها ندارد. فقط در downlink تصمیم‌گیرنده AP است. | | |
+| P2-1 | MPDU = 864 B; $T_{DATA}$ = 792 / 216 µs; $T_{ACK}$ = 44 / 28 µs (slow / fast). | UDP, IP, LLC/SNAP, MAC and FCS headers on top of L; ACK at the highest mandatory rate (6, 12, 24) not above the data rate: 9 ⇒ 6 and 36 ⇒ 24. | Signal lengths on the medium: slow data 6972 bits (193 symbols × 36 + 24), fast data 7080 bits (49 × 144 + 24), slow ACK 168 bits (6 × 24 + 24), fast ACK 216 bits ⇒ **792 / 216 / 44 / 28 µs** ✔. | Correct. The signal lengths constrain the MPDU to 862–865 bytes, consistent with 864; the header list is to be confirmed in Qtenv. |
+| P2-2 | **Uplink**: throughput of all five stations nearly **equal**, about **2.5 Mbps** (total about 12.4); the slow station uses about 3.3 times the airtime of each fast station; Jain of throughput ≈ 1 and Jain of airtime ≈ 0.72. | On average DCF gives every station an **equal number of transmit opportunities**, not equal time; so equal frame counts, with 852 µs of airtime per slow frame vs. 260 µs per fast frame. The total was estimated with the slotted model, $\hat\tau(5)=0.073$ from Phase 1, and an average collision length (collisions involving the slow frame are long). | Total **12.44 ± 0.10 Mbps**; slow **2.20 ± 0.06**, fast stations 2.41 to 2.67; $a_{slow}$ = 0.293, $a_{fast}$ ≈ 0.10; Jain of throughput **0.994**, Jain of airtime **0.778**. | The total and the anomaly were predicted correctly (total off by 0.5%). But the slow station sends about 15% fewer frames than the fast ones, although its collision probability is the same as theirs (0.27 vs. 0.26); i.e. it gets **fewer attempts** (3438 vs. 3887 first attempts). Likely explanation: in a collision that involves the slow station, the slow frame is always the longest; the colliding fast station's ACK timeout expires in the middle of the slow frame and it starts contending right after the medium becomes idle, whereas the slow station only starts waiting for its ACK at the end of its own frame and returns to contention later. The model's "equal opportunity" assumption is slightly violated here, which raises the airtime Jain from 0.72 to 0.78. |
+| P2-3 | **DownlinkFifo**: **2.67 Mbps** per station, total **13.34 Mbps**; $a_{slow}$ = 0.355 and $a_{fast}$ = 0.108; the slow station takes **45%** of the busy airtime; Jain of throughput ≈ 1 and Jain of airtime ≈ **0.72**. | Only the AP sends wireless data, so there are no collisions (ACKs come after SIFS and nobody contends during SIFS). A shared FIFO with equal input ⇒ equal frame counts ⇒ $S = 8L/\sum_j c_j = 6400/2399.5$. | **2.67 Mbps** per station (2.65 to 2.68), total **13.34 ± 0.02**; $a_{slow}$ = 0.355, $a_{fast}$ ≈ 0.108; slow station's share of the busy airtime **0.450**; Jain of throughput 0.9999, Jain of airtime **0.719**; no retransmissions at the AP (0 of 20840). | ✔ Formula vs. simulation differ by **0.01%**. All model assumptions hold here: a single sender (no collisions), the FIFO gives equal frame counts, and the mean k over thousands of frames is 7.5. |
+| P2-4 | Without the slow station (4 fast), each fast station would get **4.43 Mbps** ⇒ the slow station reduces each fast station's throughput by **39.7%**. | The same formula with $\sum_j c_j = 4 \times 361.5$. | Formula: 4.43 Mbps (no separate run). | The 39.7% reduction is a result of the formula; since the formula was accurate to 0.01% with the slow station present, it is reliable for 4 fast stations too. In the low-load experiment (P2-7), where the slow station is practically absent, the fast stations got **4.42 Mbps**, confirming this number. |
+| P2-5 | **DownlinkAirtime** (Q4-4): formula $S_i = \dfrac{8L}{T_{DATA,i}\sum_j c_j/T_{DATA,j}}$ ⇒ slow **1.02 Mbps**, fast **3.75 Mbps**, total **16.03 Mbps** (**+20.2%** vs. FIFO), slow station **−61.6%**; Jain of throughput ≈ **0.90**, Jain of airtime ≈ **0.998**. | If every station gets equal data airtime $A$: $N_i = A/T_{DATA,i}$ and total time $T = A\sum_j c_j/T_{DATA,j}$. The time freed from the slow station (whose effective rate per microsecond is lower) goes to the fast stations, so the total rises. The airtime Jain is not exactly 1 because the cost is only $T_{DATA}$ while $a_i$ includes SIFS + ACK, and the ACK share differs between slow (44 + 16 over 792) and fast (28 + 16 over 216). | Slow **1.023 ± 0.001**, fast **3.750 ± 0.003**; total **16.02 Mbps** (**+20.1%**); slow **−61.6%**; Jain of throughput **0.896**, Jain of airtime **0.998**; difference from the formula below **0.07%**. | ✔ Correct. The scheduler works correctly (the assignment's criterion: below 1%). The remaining difference comes from the variation of k and the last unfinished round. |
+| P2-6 | End-to-end delay (Q4-7): FIFO about **48 ms** for **all** stations; Airtime: slow about **313 ms** and fast about **85 ms**. | Little's law with an always-full queue: $W = Q/\lambda$. FIFO: Q = 100 and total λ = 2084 frames/s, everyone in one queue. Airtime: Q = 50 per station, λ slow = 160 and λ fast = 586 frames/s. The 1 Gbps wire is negligible. | FIFO: host[0] **49.2 ms**, host[1] **48.7 ms**; Airtime: host[0] **314.0 ms**, host[1] **85.9 ms**. | ✔ Differences of 0.3% to 2.5%. What Little's law does not count: the service time of the frame itself in the MAC (one frame being transmitted outside the queue, a few hundred microseconds) and the server-to-AP path; that is why the measurements are slightly higher. |
+| P2-7 | Light slow load with **FIFO** (Q4-8): the slow station gets **almost nothing** (a few frames per second out of 40); each fast station about **4.43 Mbps**; delay of the host[0] frames that arrive about **36 ms**. | The shared drop-tail queue is always full with four saturated flows; each free place opened by a departing frame is almost always taken by a fast frame (probability of the slow one 40 / 80040). The frames that do get in wait behind 100 frames: 100 / 2766. | host[0]: **0.011 Mbps** (about 1.8 frames/s out of 40); fast stations **4.40 to 4.44**; host[0] delay **37.4 ms**; about 77 thousand queue drops per run. | ✔ Correct, even the numbers. The shared drop-tail queue starves the light station, because the high-volume flows take the free queue places. |
+| P2-8 | Light slow load with **Airtime**: the slow station gets **all** of its load (**0.256 Mbps**); each fast station about **4.26 Mbps**; host[0] delay only **a few milliseconds** (about 2 to 9 ms). | Separate queue ⇒ the light load is not dropped. The slow station's airtime demand (40 × 953.5 µs ≈ 3.8%) is far below its fair share (20%); the scheduler only sets a ceiling, and unused time goes to the others. Delay: an empty queue has zero credit, so it waits one to two DRR rounds (each about 4.3 ms). | host[0]: **0.265 ± 0.021 Mbps** (= offered 0.256 within Poisson noise), its queue has **no** drops; fast stations **4.248**; host[0] delay **7.05 ms** (fast 75.9 ms). | ✔ Correct. The 7.05 ms can be explained more precisely: a new frame enters an empty queue with zero credit. When the round robin reaches this queue (on average half a round, about 2.2 ms) it only receives a quantum and its turn is skipped. It then waits one more full round (4 fast stations, each about 3 frames of 361.5 µs, about 4.3 ms). Adding about 1 ms for its own transmission gives about 7.5 ms. |
+| P2-9 | AP queue scheduling **cannot** fix the uplink anomaly. | In the uplink each station decides on its own, via DCF, when to send; the AP's queues are empty and the AP has no control over the stations' transmissions. Only in the downlink is the AP the one deciding. | (Argument only, no run.) | Explained in section 2-3. |
 
-### ۲-۱ ناهنجاری در دو جهت
-(در انتظار اجرا)
+### 2-1 The anomaly in both directions
 
-### ۲-۲ زمان‌بند منصف زمان هوا
-(در انتظار اجرا)
+All numbers come from the cells of section 2-1 in `ca2/phase2/phase2.ipynb`. Runs (in `ca2/phase2`, after building the `ca2` library, 5 repetitions per config):
+```
+opp_runall -j8 inet -n .. -l ../ca2 -u Cmdenv -c <Config> --repeat=5 omnetpp.ini
+```
 
-### ۲-۳ تحلیل و محدودیت‌ها
-(در انتظار اجرا)
+**Q4-1.** Headers added to L = 800 B (clicking the data frame in Qtenv): UDP 8 B, IPv4 20 B, LLC/SNAP 8 B (3 B LLC + 5 B SNAP for the IPv4 EtherType), MAC header 24 B, FCS 4 B ⇒ **MPDU = 864 B**.
 
-## فاز ۳ — جابه‌جایی بین نقاط دسترسی
-(در انتظار)
+| | Slow (9 Mbps) | Fast (36 Mbps) |
+|---|---|---|
+| $N_{DBPS}$ | 36 | 144 |
+| $T_{DATA}$ | 20 + 4·⌈6934/36⌉ = **792 µs** | 20 + 4·⌈6934/144⌉ = **216 µs** |
+| ACK rate | 6 Mbps | 24 Mbps |
+| $T_{ACK}$ | 20 + 4·⌈134/24⌉ = **44 µs** | **28 µs** |
+| Signal length in the eventlog | 6972 bits ✔ | 7080 bits ✔ |
+
+**Q4-2.** 5 repetitions; per-station throughput (Mbps, mean ± 95% CI) and airtime share $a_i = N_i(T_{DATA,i}+SIFS+T_{ACK,i})/T$:
+
+| Station | Uplink: S | Uplink: $a_i$ | DownlinkFifo: S | DownlinkFifo: $a_i$ |
+|---|---|---|---|---|
+| host[0] (slow) | 2.200 ± 0.061 | 0.293 | 2.666 ± 0.015 | 0.355 |
+| host[1] | 2.487 ± 0.106 | 0.101 | 2.683 ± 0.039 | 0.109 |
+| host[2] | 2.670 ± 0.143 | 0.109 | 2.650 ± 0.013 | 0.108 |
+| host[3] | 2.673 ± 0.047 | 0.109 | 2.673 ± 0.040 | 0.109 |
+| host[4] | 2.408 ± 0.104 | 0.098 | 2.665 ± 0.048 | 0.108 |
+| **Total** | **12.44 ± 0.10** | 0.709 | **13.34 ± 0.02** | 0.788 |
+| Jain of throughput | 0.994 | | 0.9999 | |
+| Jain of airtime | | 0.778 | | 0.719 |
+
+Why is the throughput of slow and fast nearly equal while their airtime is very different? DCF (and the FIFO queue in the downlink) gives equal **transmit opportunities**, i.e. equal frame counts, not equal time. Since every frame carries 800 bytes of payload, throughput comes out equal; but each slow frame occupies the channel for 852 µs and each fast frame for 260 µs. The result: everyone is dragged down to the speed of the slowest station (the performance anomaly). In DownlinkFifo the slow station takes **45%** of the used airtime (0.355 of 0.788), while it is one fifth of the stations.
+In the Uplink the slow station got about 15% less than the fast ones; the reason is given in row P2-2 of the prediction table.
+
+**Q4-3.** In DownlinkFifo only the AP sends wireless data; the stations only send ACKs, and only SIFS after a data frame addressed to them, when nobody else is allowed to send (everyone needs DIFS to transmit). So two senders never contend at the same time and there are no collisions (AP: 0 retransmissions out of 20840).
+With FIFO and equal load, in each "round" each station gets one frame, and frame $j$ occupies the channel for $DIFS + \frac{CW_{min}}{2}\sigma + T_{DATA,j} + SIFS + T_{ACK,j}$, so:
+$$S = \frac{8L}{\sum_j \left(DIFS + \frac{CW_{min}}{2}\sigma + T_{DATA,j} + SIFS + T_{ACK,j}\right)} = \frac{6400}{953.5 + 4\times 361.5} = 2.667\ \text{Mbps}$$
+Simulation (mean of 5 stations × 5 runs): **2.6675 Mbps** — a difference of 0.01%.
+Without the slow station (4 fast): $6400/1446 = 4.426$ Mbps ⇒ the presence of one slow station reduces each fast station's throughput by **39.7%**.
+
+### 2-2 The airtime-fair scheduler
+
+**Prediction (Q4-4):** row P2-5 of the table, committed before the first run. If every station gets equal data airtime $A$: $N_i = A/T_{DATA,i}$ and $T = \sum_j N_j c_j = A\sum_j c_j/T_{DATA,j}$, so
+$$S_i = \frac{8L\,N_i}{T} = \frac{8L}{T_{DATA,i}\sum_j c_j / T_{DATA,j}}$$
+with $\sum_j c_j/T_{DATA,j} = 953.5/792 + 4\times 361.5/216 = 7.898$ ⇒ slow **1.023**, fast **3.751 Mbps**.
+
+**Q4-5.** DownlinkAirtime, 5 repetitions:
+
+| Station | Simulation (Mbps) | Formula | Difference | $a_i$ |
+|---|---|---|---|---|
+| host[0] (slow) | 1.0226 ± 0.0010 | 1.0231 | −0.05% | 0.136 |
+| host[1] | 3.7501 ± 0.0031 | 3.7514 | −0.03% | 0.152 |
+| host[2] | 3.7490 ± 0.0028 | 3.7514 | −0.06% | 0.152 |
+| host[3] | 3.7494 ± 0.0035 | 3.7514 | −0.05% | 0.152 |
+| host[4] | 3.7500 ± 0.0031 | 3.7514 | −0.04% | 0.152 |
+| **Total** | **16.02 ± 0.01** | 16.03 | | |
+
+- Total throughput gain over FIFO: **+20.1%** (13.34 ⇒ 16.02). Slow station: **−61.6%** (2.67 ⇒ 1.02).
+- Jain of throughput: **0.896** (down from 0.9999 with FIFO); Jain of airtime: **0.998** (up from 0.719 with FIFO).
+- Why the Jain of $a_i$ is not exactly 1: the scheduler charges each frame only $T_{DATA}$, but $a_i$ also includes SIFS and the ACK. That adds (16 + 44)/792 = 7.6% for the slow station and (16 + 28)/216 = 20.4% for a fast one, so the fast stations look slightly larger in $a_i$ (0.152 vs. 0.136). DIFS and backoff are in neither measure.
+
+> **[Screenshot 5 — to be inserted]** Qtenv internal view of `ap.wlan[0].mac.dcf.channelAccess.pendingQueue` during DownlinkAirtime: separate per-station queues, classifier and scheduler.
+
+**Q4-6.** How `schedulePacket()` works (file `ca2/phase2/AirtimeDrrScheduler.cc`):
+- If no queue holds a frame, it returns −1.
+- Otherwise it moves the `current` pointer round robin: an empty queue ⇒ its credit is reset to zero (no saving of credit) and its turn is skipped; a non-empty queue with credit ≤ 0 ⇒ it receives one quantum (500 µs) of credit and its turn is skipped; a non-empty queue with credit > 0 ⇒ the airtime of its head frame is subtracted from its credit and this queue is chosen. The pointer does not advance, so a queue is served back to back until its credit runs out.
+- Requirements: (a) the loop only ends by returning a non-empty queue, and since every visit to a non-empty queue without credit adds a positive quantum, it always ends; (b) every backlogged queue gets one quantum per round and spends it according to the real airtime ⇒ equal airtime in the long run; (c) an empty queue's credit is reset to zero; (d) credit is added in quantum steps, once per visit.
+
+Trace of the first 10 decisions for two backlogged stations (slow: 792 µs, fast: 216 µs, quantum = 500 µs, starting with zero credit and `current` = slow) — output of the `drr_trace` function in the notebook:
+
+| Decision | Slow credit before | Fast credit before | Credit added in this decision | Served | Slow credit after | Fast credit after |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 0 | slow +500, fast +500 | slow | −292 | 500 |
+| 2 | −292 | 500 | slow +500 | fast | 208 | 284 |
+| 3 | 208 | 284 | – | fast | 208 | 68 |
+| 4 | 208 | 68 | – | fast | 208 | −148 |
+| 5 | 208 | −148 | fast +500 | slow | −584 | 352 |
+| 6 | −584 | 352 | slow +500 | fast | −84 | 136 |
+| 7 | −84 | 136 | – | fast | −84 | −80 |
+| 8 | −84 | −80 | fast +500, slow +500 | fast | 416 | 204 |
+| 9 | 416 | 204 | – | fast | 416 | −12 |
+| 10 | 416 | −12 | fast +500 | slow | −376 | 488 |
+
+In these 10 decisions the slow station got 3 frames (2376 µs) and the fast station 7 frames (1512 µs); the slow station's negative credit (debt) is paid back in later rounds, and in the long run the frame ratio becomes 792/216 = 3.67.
+
+### 2-3 Analysis and limits
+
+**Q4-7.** Little's law $W = Q/\lambda$ with an always-full queue (saturated load):
+
+| Case | Station | Q | λ (frames/s) | Little prediction | Measured (mean `endToEndDelay`) |
+|---|---|---|---|---|---|
+| FIFO | host[0] | 100 (shared) | 2084 (total) | 48.0 ms | 49.2 ms |
+| FIFO | host[1] | 100 (shared) | 2084 (total) | 48.0 ms | 48.7 ms |
+| Airtime | host[0] | 50 | 160 | 312.9 ms | 314.0 ms |
+| Airtime | host[1] | 50 | 586 | 85.3 ms | 85.9 ms |
+
+The slightly higher measured values are the service time of the frame itself in the MAC, which is not in Q.
+Why does the slow station's delay grow so much (6.5 times)? With FIFO everyone is in one queue and the delay depends on the **total** throughput. With separate queues, each station's delay depends on **its own** throughput; the fair scheduler cuts the slow station's throughput to 1.02 Mbps (160 frames/s), but its queue still holds 50 frames and is full, so each frame waits behind 50 frames that take 6.3 ms each.
+
+**Q4-8.** New configs (bottom of the Phase 2 `omnetpp.ini`):
+```ini
+[Config LowLoadFifo]
+extends = DownlinkFifo
+*.server.app[0].sendInterval = exponential(25ms)
+
+[Config LowLoadAirtime]
+extends = DownlinkAirtime
+*.server.app[0].sendInterval = exponential(25ms)
+```
+Slow load: 40 frames/s = 0.256 Mbps.
+
+| | LowLoadFifo | LowLoadAirtime |
+|---|---|---|
+| host[0] throughput | 0.011 Mbps (about 4% of the load) | 0.265 ± 0.021 Mbps (all of the load) |
+| Throughput of each fast station | 4.40 to 4.44 | 4.248 |
+| host[0] delay | 37.4 ms | 7.05 ms |
+| host[1] delay | 36.8 ms | 75.9 ms |
+
+- With FIFO the light station is practically **starved**: the shared drop-tail queue with four saturated flows is always full; each place freed by a departing frame is almost always (probability 80000/80040) taken by a fast frame. The few frames that get in wait behind 100 frames (37 ms).
+- With Airtime the slow station gets all of its load, its queue has no drops, and its delay is 5 times lower. The fast stations get 4.25, roughly the value without the slow station (4.43) minus the 3.8% of time the slow station actually uses.
+- Why airtime fairness does not limit a light station: DRR sets a **ceiling** on the share, not a fixed share. An empty queue's turn is skipped and it saves no credit, so unused time is split among the backlogged queues (the scheduler is work-conserving). The slow station's demand (3.8% airtime) is far below its fair share (20%), so it is always met.
+
+**Q4-9.** No. In the uplink each station decides on its own, with DCF and its own backoff, when and at what rate to send; the frames come from the stations' own queues and the AP's queue is empty in the upstream direction. The AP only decides when it is the sender itself, i.e. in the downlink. To fix the uplink, the access behaviour of the stations themselves must change (e.g. rate-dependent CW or TXOP with EDCA, or centralized scheduling such as OFDMA in 802.11ax, where the AP grants the stations permission to send).
+
+## Phase 3 — Roaming between access points
+(pending)

@@ -17,19 +17,41 @@ void AirtimeDrrScheduler::initialize(int stage)
 // Called once each time the MAC takes a frame. Return the index of the queue
 // to serve, or -1 if every queue is empty. Available helpers (see
 // AirtimeSchedulerBase.h): getNumQueues(), hasPacket(i), headAirtime(i).
+//
+// Airtime deficit round robin. deficit[i] is the airtime (data PPDU time)
+// queue i may still use in the current round. The pointer `current` stays on a
+// queue while it has positive credit, so a queue keeps sending until its
+// credit runs out; then it gets a fresh quantum and the turn passes on.
+//  (a) never -1 while some queue holds a frame: the loop only ends by returning
+//      a non-empty queue, and it terminates because every visit to a non-empty
+//      queue with no credit adds quantum > 0, so credit eventually turns positive;
+//  (b) each backlogged queue gets one quantum per round and pays headAirtime per
+//      frame, so in the long run all backlogged stations get equal airtime;
+//  (c) an empty queue's deficit is reset to 0, so idle stations save no credit;
+//  (d) credit is added in quantum steps, once per visit of the round robin.
 int AirtimeDrrScheduler::schedulePacket()
 {
-    // Starter code: plain round robin, one frame per non-empty queue in turn.
-    // TODO: turn this into airtime deficit round robin (see the assignment).
     int n = getNumQueues();
-    for (int k = 0; k < n; k++) {
-        int i = (current + k) % n;
-        if (hasPacket(i)) {
-            current = (i + 1) % n;
-            return i;
+    bool any = false;
+    for (int i = 0; i < n && !any; i++)
+        any = hasPacket(i);
+    if (!any)
+        return -1;
+
+    while (true) {
+        if (!hasPacket(current)) {
+            deficit[current] = SIMTIME_ZERO;
+            current = (current + 1) % n;
+        }
+        else if (deficit[current] <= SIMTIME_ZERO) {
+            deficit[current] += quantum;
+            current = (current + 1) % n;
+        }
+        else {
+            deficit[current] -= headAirtime(current);
+            return current;
         }
     }
-    return -1;
 }
 
 } // namespace ca2
