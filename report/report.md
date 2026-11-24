@@ -315,4 +315,40 @@ Slow load: 40 frames/s = 0.256 Mbps.
 **Q4-9.** No. In the uplink each station decides on its own, with DCF and its own backoff, when and at what rate to send; the frames come from the stations' own queues and the AP's queue is empty in the upstream direction. The AP only decides when it is the sender itself, i.e. in the downlink. To fix the uplink, the access behaviour of the stations themselves must change (e.g. rate-dependent CW or TXOP with EDCA, or centralized scheduling such as OFDMA in 802.11ax, where the AP grants the stations permission to send).
 
 ## Phase 3 — Roaming between access points
-(pending)
+
+### Phase 3 prediction table
+
+> The prediction and reasoning columns, and the state diagram of 3-3, were written and committed before the first Phase 3 simulation run and are not changed afterwards.
+> Numbers from `ca2/phase3/model.py` (D = 65 m, α = 3.0, σ = 5 dB, v = 2 m/s, BI = 200 ms, nCh = 8).
+> Mean received power (INET `LogNormalShadowing`, Pt = 20 mW = 13.01 dBm, PL(1 m) = 46.48 dB on channel 1): $\bar P(d) = -33.47 - 30\log_{10} d$ dBm, so the mean reaches the −85 dBm sensitivity at **d = 52.2 m**. Noise floor −110 dBm (INET default), so SNIR at sensitivity is 25 dB, far above the 4 dB threshold: reception is decided by the sensitivity.
+> INET agent defaults (`Ieee80211AgentSta.ned`): probeDelay = 100 ms, minChannelTime = 150 ms, maxChannelTime = 300 ms; beacon timeout = 3.5 BI = 700 ms (`Ieee80211MgmtSta.cc`).
+
+| # | Prediction | Reasoning | Simulation result | Reason for difference |
+|---|---|---|---|---|
+| P3-1 | Active-scan duration: $T_{scan} = n_{ch}(\text{probeDelay} + \text{minChannelTime}) + n_{act}(\text{maxChannelTime} - \text{minChannelTime})$ ⇒ with 8 channels **2.15 s** (only channel 3 active) to **2.30 s** (channels 1 and 3 active). Channel 3 is always active; channel 1 is active in most scans; channels 0, 2, 4–7 are never active. | From `scanNextChannel()` / `handleTimer()`: on each channel the station waits probeDelay, sends a probe, listens minChannelTime; if the radio's reception state was ever busy on that channel it stays until maxChannelTime. Only ap1 (ch 1) and ap2 (ch 3) transmit; with `ignorePartialInterference = true`, neighbouring channels are not sensed. At the scan start (x ≈ 48 m) ap2 is about −70 dBm (always heard), while ap1 is about −84 dBm (heard with probability ~0.6 per frame, and 1–2 beacons plus a probe response fall in the window). | | |
+| P3-2 | **Walk** outage (last voice frame via ap1 → first via ap2): about **2.2–2.3 s** mean, i.e. ≈ the scan duration plus a few ms of authentication/association, **not** 3.5 BI + scan ≈ 3.0 s. | During the 700 ms beacon timeout the station is still associated with ap1 and keeps sending; its data frames are retransmitted by the MAC up to 7 times, so even with ~50% per-frame loss they still get through, whereas beacons (one try, no retries) are lost. Delivery via ap1 therefore stops only when the station leaves channel 1 to scan. Auth (4 frames) + assoc (2 frames) at 6 Mbps take only milliseconds. | | |
+| P3-3 | **ScanNeighbor** (`channelsToScan = "1 3"`): outage about **0.65–0.8 s** (mean ≈ 0.75 s), about **3 times shorter** than Walk. | Same formula with $n_{ch} = 2$: 2·250 + $n_{act}$·150 ms. The time saved is the 6 empty channels × 250 ms = 1.5 s. | | |
+| P3-4 | **Survey** power vs. distance: near the AP the points scatter symmetrically around $\bar P(d)$ with ±σ = 5 dB; far from the AP (power near −85 dBm) only points above −85 dBm exist, so the cloud is cut from below and lies **above** the mean curve (beyond ~52 m most beacons are missing). | Shadowing is a fresh N(0, 5²) draw per frame; beacons below the sensitivity are not received, so they are missing from the trace (survivor bias). | | |
+| P3-5 | Equal mean powers at **x = 32.6 m** (t = 16.3 s), where both are −78.9 dBm. The INET agent starts scanning at about **x = 48.5 m** on average (5–95%: 38–58 m) ⇒ sticky delay ≈ **16 m ≈ 8 s**. | Midpoint by symmetry (the 2 m offset is the same for both APs). The INET agent only reacts to beacon loss: it scans when 3 consecutive ap1 beacons are lost (timeout 3.5 BI after the last received beacon: beacons at +1, +2, +3 BI are missed, the timer fires at +3.5 BI before the 4th). Monte Carlo of per-beacon loss $q(d) = \Phi((-85 - \bar P(d))/\sigma)$ along the walk, 2000 runs. | | |
+| P3-6 | State machine, **N = 1, H = 0** (no smoothing; T = −75 dBm): about **30 handovers** in one pass (15–47), i.e. heavy ping-pong. | With N = 1 each decision compares two single beacons whose difference has σ√2 ≈ 7 dB of noise; in the region where $|\bar P_1 - \bar P_2| < 7$ dB (roughly x = 25–40 m, about 35 beacon pairs) the sign of the difference flips almost every few beacons. Monte Carlo of the same state machine on synthetic traces generated with the group's channel model (300 passes). | | |
+| P3-7 | **H = 6 dB, no noise** (ignoring the 2 m offset): handover where $\bar P_2 - \bar P_1 = H$: $10\alpha\log_{10}\frac{x}{D-x} = H$ ⇒ $x = D\,\dfrac{10^{H/10\alpha}}{1 + 10^{H/10\alpha}}$ = **39.9 m** (7.4 m past the middle). | Log-distance model: the difference of two mean powers depends only on the ratio of distances. With α = 3 and H = 6 dB the ratio is $10^{0.2} = 1.585$. | | |
+| P3-8 | On the Survey data: with N = 1 no H in {0..10} gives exactly one handover in all runs; with **N = 10 and H ≈ 2–6 dB** there will be one handover in most runs, located at about **37–43 m**, i.e. 5–10 m **earlier** than INET's scan start (48.5 m). Large H and N delay the handover (H = 10, N = 10: ≈ 47 m) and react slowly to fast changes. | Averaging N beacons divides the noise std by √N (5 → 1.6 dB), so a small hysteresis is enough; Monte Carlo: P(exactly 1 handover) ≈ 0.83 for N = 10, H = 2–6, but < 0.4 for N = 1 at any H. | | |
+
+### 3-1 Handover stages
+(pending run)
+
+### 3-2 Sticky client
+(pending run)
+
+### 3-3 Roaming algorithm design
+
+State diagram (drawn before the first Phase 3 run; `ca2/phase3/state_diagram.py`):
+
+![state diagram](../ca2/phase3/state_diagram.png)
+
+- Per-AP estimate = simple moving average (in dBm) of the last N received beacons of that AP.
+- Handover starts only if the current AP's estimate is below the threshold T, and happens only if the other AP's estimate is at least H dB above the current one.
+- No beacon from the current AP for 3.5 BI ⇒ DISCONNECTED (as in INET); from there the station associates with the AP whose estimate is larger when the next beacon arrives.
+- The two Survey traces are merged by time and fed one beacon at a time (the meter's two radios are an idealization: a real single-radio station would have to leave its channel to hear the other AP).
+
+(results pending)
