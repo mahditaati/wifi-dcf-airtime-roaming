@@ -30,3 +30,6 @@ CA2_*.zip
 # personal working files (not part of the submission)
 PLAN.md
 CA2.pdf
+
+# Qtenv per-user GUI state
+.qtenvrc

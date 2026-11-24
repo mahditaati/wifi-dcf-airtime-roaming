@@ -1,8 +1,8 @@
 version 3
-run DownlinkAirtime-0-20261124-19:07:46-8936
+run DownlinkAirtime-0-20261124-19:22:10-9518
 attr configname DownlinkAirtime
-attr datetime 20261124-19:07:46
-attr datetimef 20261124-190746
+attr datetime 20261124-19:22:10
+attr datetimef 20261124-192210
 attr experiment DownlinkAirtime
 attr inifile omnetpp.ini
 attr iterationvars ""
@@ -10,7 +10,7 @@ attr iterationvarsd ""
 attr iterationvarsf ""
 attr measurement ""
 attr network Anomaly
-attr processid 8936
+attr processid 9518
 attr repetition 0
 attr replication #0
 attr resultdir results
