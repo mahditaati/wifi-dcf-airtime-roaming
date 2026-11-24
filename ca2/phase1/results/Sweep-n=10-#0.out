@@ -1,0 +1,53 @@
+** Event #0   t=0   Elapsed: 2.5e-05s (0m 00s)  0% completed  (0% total)
+     Speed:     ev/sec=0   simsec/sec=0   ev/simsec=0
+     Messages:  created: 217   present: 217   in FES: 11   Memory (RSS): 68.6875MiB
+** Event #808960   t=0.883058323169   Elapsed: 2.0002s (0m 02s)  7% completed  (1% total)
+     Speed:     ev/sec=404443   simsec/sec=0.441488   ev/simsec=916090
+     Messages:  created: 542153   present: 1416   in FES: 33   Memory (RSS): 81.9219MiB
+** Event #1635328   t=1.7853   Elapsed: 4.00023s (0m 04s)  14% completed  (2% total)
+     Speed:     ev/sec=413177   simsec/sec=0.451113   ev/simsec=915905
+     Messages:  created: 1095609   present: 1469   in FES: 43   Memory (RSS): 81.9219MiB
+** Event #2390528   t=2.610311381438   Elapsed: 6.00037s (0m 06s)  21% completed  (4% total)
+     Speed:     ev/sec=377575   simsec/sec=0.412478   ev/simsec=915381
+     Messages:  created: 1601073   present: 1408   in FES: 24   Memory (RSS): 82.0469MiB
+** Event #3120896   t=3.407250030736   Elapsed: 8.00055s (0m 08s)  28% completed  (5% total)
+     Speed:     ev/sec=365151   simsec/sec=0.398433   ev/simsec=916467
+     Messages:  created: 2090464   present: 1454   in FES: 34   Memory (RSS): 82.0938MiB
+** Event #3848704   t=4.2023   Elapsed: 10.001s (0m 10s)  35% completed  (7% total)
+     Speed:     ev/sec=363819   simsec/sec=0.397432   ev/simsec=915424
+     Messages:  created: 2577643   present: 1433   in FES: 31   Memory (RSS): 82.0938MiB
+** Event #4576256   t=4.997213444631   Elapsed: 12.0015s (0m 12s)  41% completed  (8% total)
+     Speed:     ev/sec=363692   simsec/sec=0.397365   ev/simsec=915259
+     Messages:  created: 3064529   present: 1415   in FES: 25   Memory (RSS): 82.0938MiB
+** Event #5297664   t=5.7855   Elapsed: 14.0018s (0m 14s)  48% completed  (9% total)
+     Speed:     ev/sec=360642   simsec/sec=0.394075   ev/simsec=915160
+     Messages:  created: 3547284   present: 1402   in FES: 34   Memory (RSS): 82.0938MiB
+** Event #5986048   t=6.53785   Elapsed: 16.0019s (0m 16s)  54% completed  (10% total)
+     Speed:     ev/sec=344181   simsec/sec=0.376163   ev/simsec=914978
+     Messages:  created: 4007864   present: 1396   in FES: 31   Memory (RSS): 82.0938MiB
+** Event #6671872   t=7.286747768033   Elapsed: 18.0025s (0m 18s)  60% completed  (12% total)
+     Speed:     ev/sec=342805   simsec/sec=0.374332   ev/simsec=915778
+     Messages:  created: 4467089   present: 1429   in FES: 31   Memory (RSS): 82.0938MiB
+** Event #7357952   t=8.03575   Elapsed: 20.0029s (0m 20s)  66% completed  (13% total)
+     Speed:     ev/sec=342976   simsec/sec=0.374431   ev/simsec=915992
+     Messages:  created: 4926582   present: 1467   in FES: 43   Memory (RSS): 82.0938MiB
+** Event #8083712   t=8.8282   Elapsed: 22.0036s (0m 22s)  73% completed  (14% total)
+     Speed:     ev/sec=362756   simsec/sec=0.39609   ev/simsec=915843
+     Messages:  created: 5412550   present: 1388   in FES: 21   Memory (RSS): 82.1094MiB
+** Event #8796416   t=9.6068   Elapsed: 24.0037s (0m 24s)  80% completed  (16% total)
+     Speed:     ev/sec=356339   simsec/sec=0.389285   ev/simsec=915366
+     Messages:  created: 5889622   present: 1391   in FES: 24   Memory (RSS): 82.125MiB
+** Event #9513216   t=10.3909   Elapsed: 26.0042s (0m 26s)  86% completed  (17% total)
+     Speed:     ev/sec=358294   simsec/sec=0.391934   ev/simsec=914169
+     Messages:  created: 6368829   present: 1390   in FES: 22   Memory (RSS): 82.1406MiB
+** Event #10233088   t=11.17695   Elapsed: 28.0043s (0m 28s)  93% completed  (18% total)
+     Speed:     ev/sec=359926   simsec/sec=0.393014   ev/simsec=915809
+     Messages:  created: 6850886   present: 1433   in FES: 43   Memory (RSS): 82.1406MiB
+** Event #10950400   t=11.96255   Elapsed: 30.0048s (0m 30s)  99% completed  (19% total)
+     Speed:     ev/sec=358562   simsec/sec=0.392697   ev/simsec=913075
+     Messages:  created: 7329932   present: 1425   in FES: 25   Memory (RSS): 82.1406MiB
+** Event #10984577   t=12   Elapsed: 30.0995s (0m 30s)  100% completed  (20% total)
+     Speed:     ev/sec=361123   simsec/sec=0.395718   ev/simsec=912577
+     Messages:  created: 7352734   present: 1424   in FES: 22   Memory (RSS): 82.2188MiB
+
+<!> Simulation time limit reached -- at t=12s, event #10984577
