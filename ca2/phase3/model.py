@@ -101,26 +101,29 @@ def roam(trace, T, H, N, start_ap=1):
     ASSOC(cur): handover to the other AP if est[cur] < T and est[other] >= est[cur] + H;
                 no beacon from cur for 3.5 BI -> DISCONNECTED.
     DISCONNECTED: associate with the AP of the next received beacon whose estimate is the larger one.
-    Returns (number of handovers, list of (t, x, new_ap))."""
+    Returns (number of handovers, list of (t, x, new_ap, cause)); cause is "rule" (T/H test) or
+    "loss" (re-association after a beacon-loss disconnection). A re-association with the SAME AP after
+    a disconnection is an outage, not a handover, so it is not counted (fixed after the runs: the
+    version used for the predictions counted it; see report 3-3)."""
     hist = {1: [], 2: []}
     last_rx = {1: -1e9, 2: -1e9}
-    cur, handovers = start_ap, []
+    cur, prev, handovers = start_ap, start_ap, []
     last_rx[cur] = 0.0
     for t, ap, p in trace:
         if cur is not None and t - last_rx[cur] >= BEACON_TIMEOUT:
-            cur = None                                   # beacon loss -> disconnected
+            prev, cur = cur, None                        # beacon loss -> disconnected
         hist[ap] = (hist[ap] + [p])[-N:]
         last_rx[ap] = t
         est = {a: (np.mean(hist[a]) if hist[a] else -np.inf) for a in (1, 2)}
         if cur is None:
-            new = max((1, 2), key=lambda a: est[a])
-            cur = new
-            handovers.append((t, float(position(t)), new))
+            cur = max((1, 2), key=lambda a: est[a])
+            if cur != prev:
+                handovers.append((t, float(position(t)), cur, "loss"))
             continue
         other = 3 - cur
         if est[cur] < T and est[other] >= est[cur] + H:
             cur = other
-            handovers.append((t, float(position(t)), other))
+            handovers.append((t, float(position(t)), other, "rule"))
     return len(handovers), handovers
 
 
