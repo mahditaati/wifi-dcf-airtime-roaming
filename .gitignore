@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# OMNeT++ build outputs (must not be submitted)
+ca2/out/
+ca2/Makefile
+ca2/libca2.so
+ca2/libca2.dylib
+*.o
+*.so
+*.dylib
+
+# large event logs (keep only short-run ones: Timing, HiddenTrace)
+*.elog
+!**/results/Timing-*.elog
+!**/results/HiddenTrace-*.elog
+
+# result index files (regenerated)
+*.vci
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# submission archive
+CA2_*.zip
+
+# personal working files (not part of the submission)
+PLAN.md
+CA2.pdf
