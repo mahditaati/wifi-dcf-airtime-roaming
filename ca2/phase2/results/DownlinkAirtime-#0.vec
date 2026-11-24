@@ -1,8 +1,8 @@
 version 3
-run DownlinkAirtime-0-20261124-18:23:58-4812
+run DownlinkAirtime-0-20261124-19:07:46-8936
 attr configname DownlinkAirtime
-attr datetime 20261124-18:23:58
-attr datetimef 20261124-182358
+attr datetime 20261124-19:07:46
+attr datetimef 20261124-190746
 attr experiment DownlinkAirtime
 attr inifile omnetpp.ini
 attr iterationvars ""
@@ -10,15 +10,13 @@ attr iterationvarsd ""
 attr iterationvarsf ""
 attr measurement ""
 attr network Anomaly
-attr processid 4812
+attr processid 8936
 attr repetition 0
 attr replication #0
 attr resultdir results
 attr runnumber 0
 attr seedset 0
-config cmdenv-redirect-output true
 config image-path /Users/m.mahdi/omnetpp-6.4.0/samples/inet-4.7.0/images
-config repeat 5
 config description "as DownlinkFifo, but the AP has one queue per station and your scheduler"
 config extends DownlinkFifo
 config *.ap.wlan[*].mac.dcf.channelAccess.pendingQueue.typename phase2.AirtimeFairQueue
