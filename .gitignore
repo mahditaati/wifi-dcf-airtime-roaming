@@ -14,6 +14,7 @@ ca2/libca2.dylib
 *.elog
 !**/results/Timing-*.elog
 !**/results/HiddenTrace-*.elog
+!**/results/FrameTrace-*.elog
 
 # result index files (regenerated)
 *.vci

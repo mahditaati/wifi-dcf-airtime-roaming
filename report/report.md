@@ -47,7 +47,7 @@ Output of `python3 ca2_params.py 810103468 810103561`:
 
 All numbers in this section are extracted from `results/Timing-#0.elog` by the cells of section 1-1 in `ca2/phase1/phase1.ipynb`.
 
-> **[Screenshot 1 — to be inserted]** Sequence Chart of `Timing-#0.elog`, modules `ap` and `host[0]`, Linear mode, 2–3 exchanges labelled DIFS, backoff, DATA, SIFS, ACK.
+![Screenshot 1: Sequence Chart of Timing-#0.elog (ap and host[0], linear timeline, 2–3 exchanges with DIFS, backoff, DATA, SIFS, ACK)](figures/s1_timing_sequence_chart.png)
 
 **Q3-1.** Scenario parameters (802.11a, 20 MHz channel; checked in Qtenv on `host[0].wlan.mac.dcf.channelAccess` and `...contention` — in the `.sca` file `cwMin = -1` means "default of the PHY mode"):
 
@@ -109,7 +109,7 @@ repeat = 5
 ```
 Run with `opp_runall -j8 inet -u Cmdenv -n .. -c Sweep omnetpp.ini` (50 runs).
 
-> **[Screenshot 2 — to be inserted]** S vs. n with confidence intervals in the IDE's Analysis Tool.
+![Screenshot 2: S vs. n with 95% confidence intervals in the IDE Analysis Tool](figures/s2_sweep_analysis_tool.png)
 
 **Q3-6.** Every time a station transmits a data frame is one "attempt". $N_{first}$ counts frames sent on their first attempt and $N_{retry}$ counts retransmissions, so the denominator $N_{retry}+N_{first}$ is the total number of attempts. An attempt failed if it was followed either by a retransmission (one $N_{retry}$) or by the frame being dropped at the retry limit (one $N_{drop}$), so the numerator is the number of failed attempts. In this scenario the only cause of failure is a collision (error-free channel, everyone hears everyone), so the ratio of failed attempts to all attempts estimates p = the probability that an attempt collides.
 
@@ -134,6 +134,7 @@ Run with `opp_runall -j8 inet -u Cmdenv -n .. -c Sweep omnetpp.ini` (50 runs).
 
 - For all n≥2, $\hat\tau$ is far below $\tau_0 = 0.118$ and falls roughly like 1/n as n grows, but always stays **below** 1/n (n=30: 0.025 vs. 0.033).
 - The $\hat\tau$ model is much closer: at n=30 the relative error of the $\tau_0$ model is **−81.6%** and that of the $\hat\tau$ model **+10.6%**.
+- Share of each assumption in the n=30 error: replacing only the assumption "fixed window CWmin" ($\tau_0$) by the measured $\hat\tau$ moves the model from −81.6% to +10.6% (a shift of 92 percentage points), so the whole under-estimation comes from the fixed-window assumption. The remaining +10.6% over-estimation comes from the other idealizations of the slotted model (e.g. a collision is charged only DIFS + $T_{DATA}$, while in INET the colliding stations also wait for an ACK timeout and the others use EIFS); as the assignment says, it is only reported here.
 - What this says about BEB: the large error of the $\tau_0$ model comes almost entirely from the "fixed window CWmin" assumption. Exponential backoff brings τ into the right region without knowing n; and since the S-optimal τ is even smaller than 1/n, $\hat\tau$ being below 1/n helps throughput. The gentle decline of the simulated S (21.6 → 16.8) is the result of this self-tuning.
 - The $\hat\tau$ model slightly overestimates (3% to 11%, growing with n); as the assignment says, this is only reported.
 
@@ -155,8 +156,12 @@ Per-run values without RTS (host[0] / host[1]): 5.20/14.04, 4.78/14.29, 11.73/7.
 \* With RTS/CTS, $\hat p$ counts only data-frame retries, which are almost zero; the RTS failure probability = 1 − (successes)/(RTS sent) = **0.222**.
 (Per-station throughput from that station's `packetReceivedFromPeer:count`; with RTS/CTS divided by 2 because both CTS and ACK are counted. The sum of the two stations equals the `ap.sink` counter.)
 
-> **[Screenshot 3 — to be inserted]** `HiddenTrace-rtsThreshold=3000B-#0.elog`: two data frames collide at the AP (e.g. around t = 2.70 ms: host[0] starts in the middle of host[1]'s frame).
-> **[Screenshot 4 — to be inserted]** `HiddenTrace-rtsThreshold=100B-#0.elog`: the second station receives only the AP's CTS, sets its NAV and stays silent without receiving the first station's data.
+Simulation vs. prediction and the fixed-overhead model of Q3-10:
+
+![hidden](../ca2/phase1/hidden_vs_model.png)
+
+![Screenshot 3: HiddenTrace-rtsThreshold=3000B-#0.elog — two data frames collide at the AP (around t = 2.70 ms host[0] starts in the middle of host[1]'s frame)](figures/s3_hidden_collision.png)
+![Screenshot 4: HiddenTrace-rtsThreshold=100B-#0.elog — the second station receives only the AP's CTS, sets its NAV and stays silent](figures/s4_hidden_rts_nav.png)
 
 **Did RTS/CTS increase total throughput? No** — it decreased it by 26.8%. What improved is **fairness and predictability**: without RTS we have channel capture (the winner sends back to back with CW=15; the loser doubles CW with every failure, spends most of its time in long backoffs, and when it does send it almost always overlaps the winner's DATA or the AP's ACK); Jain drops as low as 0.69. With RTS/CTS, the AP's CTS and ACK, which both stations hear, keep them in step, collisions only hit the short RTS, and no station is locked out for long: Jain 0.999 and a confidence interval of the total four times narrower.
 
@@ -208,6 +213,8 @@ opp_runall -j8 inet -n .. -l ../ca2 -u Cmdenv -c <Config> --repeat=5 omnetpp.ini
 | $T_{ACK}$ | 20 + 4·⌈134/24⌉ = **44 µs** | **28 µs** |
 | Signal length in the eventlog | 6972 bits ✔ | 7080 bits ✔ |
 
+The signal lengths come from the `FrameTrace` config (5 ms of DownlinkFifo with an eventlog, bottom of the Phase 2 `omnetpp.ini`; file `results/FrameTrace-#0.elog`; first cell of section 2-1 in the notebook). On-air bits = 24-bit SIGNAL field + $n_{sym} \cdot N_{DBPS}$, so each length gives the number of OFDM symbols and a range for the MAC frame size: slow DATA 862–865 B and fast DATA 862–879 B, consistent with 864 B. The slow ACK (168 bits) fits both 6 Mbps (6 symbols, 44 µs) and 12 Mbps (3 symbols, 32 µs); the backoff test of Phase 1 decides it: the idle time after a slow ACK minus DIFS is a whole number of slots only with 44 µs (11.00 and 4.00 slots, vs. 12.34 and 5.34 with 32 µs), so the slow ACK is sent at **6 Mbps**.
+
 **Q4-2.** 5 repetitions; per-station throughput (Mbps, mean ± 95% CI) and airtime share $a_i = N_i(T_{DATA,i}+SIFS+T_{ACK,i})/T$:
 
 | Station | Uplink: S | Uplink: $a_i$ | DownlinkFifo: S | DownlinkFifo: $a_i$ |
@@ -249,9 +256,13 @@ with $\sum_j c_j/T_{DATA,j} = 953.5/792 + 4\times 361.5/216 = 7.898$ ⇒ slow **
 
 - Total throughput gain over FIFO: **+20.1%** (13.34 ⇒ 16.02). Slow station: **−61.6%** (2.67 ⇒ 1.02).
 - Jain of throughput: **0.896** (down from 0.9999 with FIFO); Jain of airtime: **0.998** (up from 0.719 with FIFO).
+- Model vs. simulation for all three configs (throughput with the model as black marks, airtime share, and the Little's-law delays of 2-3):
+
+![phase 2](../ca2/phase2/phase2_model_vs_sim.png)
+
 - Why the Jain of $a_i$ is not exactly 1: the scheduler charges each frame only $T_{DATA}$, but $a_i$ also includes SIFS and the ACK. That adds (16 + 44)/792 = 7.6% for the slow station and (16 + 28)/216 = 20.4% for a fast one, so the fast stations look slightly larger in $a_i$ (0.152 vs. 0.136). DIFS and backoff are in neither measure.
 
-> **[Screenshot 5 — to be inserted]** Qtenv internal view of `ap.wlan[0].mac.dcf.channelAccess.pendingQueue` during DownlinkAirtime: separate per-station queues, classifier and scheduler.
+![Screenshot 5: Qtenv internal view of ap.wlan[0].mac.dcf.channelAccess.pendingQueue during DownlinkAirtime — separate per-station queues](figures/s5_pending_queue.png)
 
 **Q4-6.** How `schedulePacket()` works (file `ca2/phase2/AirtimeDrrScheduler.cc`):
 - If no queue holds a frame, it returns −1.
