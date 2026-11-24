@@ -1,0 +1,2136 @@
+version 3
+run Survey-2-20261124-19:34:00-10343
+attr configname Survey
+attr datetime 20261124-19:34:00
+attr datetimef 20261124-193400
+attr experiment Survey
+attr inifile omnetpp.ini
+attr iterationvars ""
+attr iterationvarsd ""
+attr iterationvarsf ""
+attr measurement ""
+attr network Roaming
+attr processid 10343
+attr repetition 2
+attr replication #2
+attr resultdir results
+attr runnumber 2
+attr seedset 2
+config cmdenv-redirect-output true
+config image-path /Users/m.mahdi/omnetpp-6.4.0/samples/inet-4.7.0/images
+config description "a receive-only meter walks the same path and records every beacon of both APs"
+config repeat 3
+config *.survey true
+config *.meter.wlan[0].radio.channelNumber 1
+config *.meter.wlan[1].radio.channelNumber 3
+config *.meter.wlan[0].mgmt.accessPointAddress "\"10:00:00:00:00:01\""
+config *.meter.wlan[1].mgmt.accessPointAddress "\"10:00:00:00:00:02\""
+config *.meter.wlan[*].radio.minSnir.result-recording-modes +vector
+config *.meter.wlan[*].radio.minSnir:vector.vector-recording true
+config network Roaming
+config Contention.**.wlan*.bitrate 48Mbps
+config Contention.**.cli.reqLength 800B
+config Anomaly.n 5
+config Anomaly.host[0].wlan[*].bitrate 9Mbps
+config Anomaly.host[*].wlan[*].bitrate 36Mbps
+config Anomaly.ap.wlan[*].bitrate 36Mbps
+config Anomaly.**.messageLength 800B
+config Anomaly.ap.**.pendingQueue.numQueues 5
+config Roaming.D 65m
+config Roaming.radioMedium.pathLoss.alpha 3.0
+config Roaming.radioMedium.pathLoss.sigma 5
+config Roaming.ap*.wlan.mgmt.beaconInterval 200ms
+config Roaming.host.wlan.mgmt.numChannels 8
+config Roaming.*.mobility.turtleScript "xml(\"<movement><set x='50' y='102' speed='2.0' angle='0'/><forward d='65'/></movement>\")"
+config sim-time-limit 120s
+config **.vector-recording false
+config **.constraintAreaMinX 0m
+config **.constraintAreaMinY 0m
+config **.constraintAreaMinZ 0m
+config **.constraintAreaMaxX 600m
+config **.constraintAreaMaxY 200m
+config **.constraintAreaMaxZ 0m
+config **.mobility.initialZ 0m
+config **.mobility.initFromDisplayString false
+config *.radioMedium.pathLoss.typename LogNormalShadowing
+config *.radioMedium.sameTransmissionStartTimeCheck "\"ignore\""
+config *.radioMedium.analogModel.ignorePartialInterference true
+config **.opMode "\"a\""
+config **.radio.bandName "\"5 GHz (20 MHz)\""
+config **.radio.transmitter.power 20mW
+config **.wlan*.bitrate 12Mbps
+config **.rateSelection.mgmtFrameBitrate 6Mbps
+config **.rateSelection.multicastFrameBitrate 6Mbps
+config *.ap1.wlan.address "\"10:00:00:00:00:01\""
+config *.ap2.wlan.address "\"10:00:00:00:00:02\""
+config *.ap*.wlan.mgmt.ssid "\"CA2\""
+config *.ap1.wlan.radio.channelNumber 1
+config *.ap2.wlan.radio.channelNumber 3
+config *.host.cli.destAddress "\"20:00:00:00:00:00\""
+config *.host.cli.sendInterval 20ms
+config *.host.cli.reqLength 160B
+config *.host.cli.respLength 0B
+config *.host.cli.startTime 1s
+
+vector 0 Roaming.ap1.sink droppedPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetDropped)
+attr title "dropped packet lengths"
+attr unit b
+vector 1 Roaming.ap1.sink droppedDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetDropped)
+attr title "dropped data rate"
+attr unit bps
+vector 2 Roaming.ap1.sink packetLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushed)
+attr title "packet lengths"
+attr unit b
+vector 3 Roaming.ap1.sink dataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushed)
+attr title "data rate"
+attr unit bps
+vector 4 Roaming.ap1.sink meanBitLifeTimePerPacket:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed)))
+attr title "mean bit life time per packet"
+attr unit s
+vector 5 Roaming.ap1.sink packetLifeTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLifeTime(packetPushed)
+attr title "packet life time"
+attr unit s
+vector 6 Roaming.ap1.sink packetJitter:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source jitter(weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed))))
+attr title "packet jitter"
+attr unit s
+vector 7 Roaming.ap1.sink packetDelayDifferenceToMean:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source differenceToMean(weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed))))
+attr title "packet delay difference to mean"
+attr unit s
+vector 8 Roaming.ap1.sink packetDelayVariation:vector ETV
+attr recordingmode vector
+attr source stddev(weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed))))
+attr title "packet delay variation"
+attr unit s
+vector 9 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+vector 10 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+vector 11 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+vector 12 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+vector 13 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+vector 14 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+vector 15 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+vector 16 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue droppedPacketLengthsQueueOverflow:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetDropReasonIsQueueOverflow(packetDropped))
+attr title "dropped packet lengths: queue overflow"
+attr unit b
+vector 17 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue flowQueueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(demuxFlow(packetPulled))
+attr title "flow queueing times"
+attr unit s
+vector 18 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue flowIncomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPushStarted)))
+attr title "flow specific incoming data rate"
+attr unit bps
+vector 19 Roaming.ap1.wlan.mac.dcf.channelAccess.pendingQueue flowOutgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPulled)))
+attr title "flow specific outgoing data rate"
+attr unit bps
+vector 20 Roaming.ap1.wlan.mac.dcf.channelAccess.inProgressFrames queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetDequeued)
+attr title "queueing times"
+vector 21 Roaming.ap1.wlan.mac.dcf.channelAccess.inProgressFrames queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(count(packetEnqueued) - count(packetDequeued))"
+attr title "queue length"
+vector 22 Roaming.ap1.wlan.mac.dcf.channelAccess.contention backoffPeriodGenerated:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "backoff periods"
+vector 23 Roaming.ap1.wlan.mac.dcf.channelAccess.contention backoffActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(backoffStarted)-count(backoffStopped))
+attr title "backoff active"
+vector 24 Roaming.ap1.wlan.mac.dcf.channelAccess.contention stateChanged:vector ETV
+attr enum IDLE,DEFER,IFS_AND_BACKOFF
+attr interpolationmode none
+attr recordingmode vector
+attr title "contention state changed"
+attr type enum
+vector 25 Roaming.ap1.wlan.mac.dcf.recipientMacDataService packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 26 Roaming.ap1.wlan.mac.dcf.recoveryProcedure contentionWindowChanged:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr title "contention window"
+vector 27 Roaming.ap1.wlan.mac.dcf packetSentToPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent, packetBytes"
+vector 28 Roaming.ap1.wlan.mac.dcf packetSentToPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetSentToPeer)
+attr title "packets sent: unicast, packetBytes"
+vector 29 Roaming.ap1.wlan.mac.dcf packetSentToPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetSentToPeer)
+attr title "packets sent: multicast, packetBytes"
+vector 30 Roaming.ap1.wlan.mac.dcf packetSentToPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetSentToPeer)
+attr title "packets sent: broadcast , packetBytes"
+vector 31 Roaming.ap1.wlan.mac.dcf packetSentToPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetSentToPeer)
+attr title "packets sent: with retry, packetBytes"
+vector 32 Roaming.ap1.wlan.mac.dcf packetSentToPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetSentToPeer)
+attr title "packets sent: without retry, packetBytes"
+vector 33 Roaming.ap1.wlan.mac.dcf packetReceivedFromPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received, packetBytes"
+vector 34 Roaming.ap1.wlan.mac.dcf packetReceivedFromPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetReceivedFromPeer)
+attr title "packets received: unicast, packetBytes"
+vector 35 Roaming.ap1.wlan.mac.dcf packetReceivedFromPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetReceivedFromPeer)
+attr title "packets received: multicast, packetBytes"
+vector 36 Roaming.ap1.wlan.mac.dcf packetReceivedFromPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetReceivedFromPeer)
+attr title "packets received: broadcast, packetBytes"
+vector 37 Roaming.ap1.wlan.mac.dcf packetReceivedFromPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetReceivedFromPeer)
+attr title "packets received: with retry, packetBytes"
+vector 38 Roaming.ap1.wlan.mac.dcf packetReceivedFromPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetReceivedFromPeer)
+attr title "packets received: without retry, packetBytes"
+vector 39 Roaming.ap1.wlan.mac.dcf packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 40 Roaming.ap1.wlan.mac.dcf packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 41 Roaming.ap1.wlan.mac.dcf packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 42 Roaming.ap1.wlan.mac.dcf packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 43 Roaming.ap1.wlan.mac.dcf frameSequenceActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(frameSequenceStarted)-count(frameSequenceFinished))
+attr title "frame sequence active"
+vector 44 Roaming.ap1.wlan.mac.dcf datarateSelected:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "datarates selected"
+vector 45 Roaming.ap1.wlan.mac.rx nav:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source navChanged
+attr title "network allocation vector"
+vector 46 Roaming.ap1.wlan.mac packetSentToUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to upper layer, packetBytes"
+vector 47 Roaming.ap1.wlan.mac packetSentToLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to lower layer, packetBytes"
+vector 48 Roaming.ap1.wlan.mac packetReceivedFromUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from upper layer, packetBytes"
+vector 49 Roaming.ap1.wlan.mac packetReceivedFromLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from lower layer, packetBytes"
+vector 50 Roaming.ap1.wlan.mac packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 51 Roaming.ap1.wlan.mac packetDropIncorrectlyReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packet drops: incorrectly received, packetBytes"
+vector 52 Roaming.ap1.wlan.mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 53 Roaming.ap1.wlan.mac packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 54 Roaming.ap1.wlan.mac packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 55 Roaming.ap1.wlan.mac packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 56 Roaming.ap1.wlan.mac packetDropOther:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsOther(packetDropped)
+attr title "packet drops: other, packetBytes"
+vector 57 Roaming.ap1.wlan.radio radioMode:vector ETV
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+attr type enum
+vector 58 Roaming.ap1.wlan.radio receptionState:vector ETV
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+attr type enum
+vector 59 Roaming.ap1.wlan.radio transmissionState:vector ETV
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+attr type enum
+vector 60 Roaming.ap1.wlan.radio radioChannel:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioChannelChanged
+attr title "Radio channel"
+vector 61 Roaming.ap1.wlan packetDropInterfaceDown:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsInterfaceDown(packetDropped)
+attr title "packet drops: interface down, packetBytes"
+vector 62 Roaming.ap1.wlan packetDropNoCarrier:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNoCarrier(packetDropped)
+attr title "packet drops: no carrier, packetBytes"
+vector 63 Roaming.ap2.sink droppedPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetDropped)
+attr title "dropped packet lengths"
+attr unit b
+vector 64 Roaming.ap2.sink droppedDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetDropped)
+attr title "dropped data rate"
+attr unit bps
+vector 65 Roaming.ap2.sink packetLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushed)
+attr title "packet lengths"
+attr unit b
+vector 66 Roaming.ap2.sink dataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushed)
+attr title "data rate"
+attr unit bps
+vector 67 Roaming.ap2.sink meanBitLifeTimePerPacket:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed)))
+attr title "mean bit life time per packet"
+attr unit s
+vector 68 Roaming.ap2.sink packetLifeTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLifeTime(packetPushed)
+attr title "packet life time"
+attr unit s
+vector 69 Roaming.ap2.sink packetJitter:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source jitter(weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed))))
+attr title "packet jitter"
+attr unit s
+vector 70 Roaming.ap2.sink packetDelayDifferenceToMean:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source differenceToMean(weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed))))
+attr title "packet delay difference to mean"
+attr unit s
+vector 71 Roaming.ap2.sink packetDelayVariation:vector ETV
+attr recordingmode vector
+attr source stddev(weightedMeanPerGroup(groupRegionsPerPacket(lifeTimePerRegion(packetPushed))))
+attr title "packet delay variation"
+attr unit s
+vector 72 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+vector 73 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+vector 74 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+vector 75 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+vector 76 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+vector 77 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+vector 78 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+vector 79 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue droppedPacketLengthsQueueOverflow:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetDropReasonIsQueueOverflow(packetDropped))
+attr title "dropped packet lengths: queue overflow"
+attr unit b
+vector 80 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue flowQueueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(demuxFlow(packetPulled))
+attr title "flow queueing times"
+attr unit s
+vector 81 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue flowIncomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPushStarted)))
+attr title "flow specific incoming data rate"
+attr unit bps
+vector 82 Roaming.ap2.wlan.mac.dcf.channelAccess.pendingQueue flowOutgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPulled)))
+attr title "flow specific outgoing data rate"
+attr unit bps
+vector 83 Roaming.ap2.wlan.mac.dcf.channelAccess.inProgressFrames queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetDequeued)
+attr title "queueing times"
+vector 84 Roaming.ap2.wlan.mac.dcf.channelAccess.inProgressFrames queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(count(packetEnqueued) - count(packetDequeued))"
+attr title "queue length"
+vector 85 Roaming.ap2.wlan.mac.dcf.channelAccess.contention backoffPeriodGenerated:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "backoff periods"
+vector 86 Roaming.ap2.wlan.mac.dcf.channelAccess.contention backoffActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(backoffStarted)-count(backoffStopped))
+attr title "backoff active"
+vector 87 Roaming.ap2.wlan.mac.dcf.channelAccess.contention stateChanged:vector ETV
+attr enum IDLE,DEFER,IFS_AND_BACKOFF
+attr interpolationmode none
+attr recordingmode vector
+attr title "contention state changed"
+attr type enum
+vector 88 Roaming.ap2.wlan.mac.dcf.recipientMacDataService packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 89 Roaming.ap2.wlan.mac.dcf.recoveryProcedure contentionWindowChanged:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr title "contention window"
+vector 90 Roaming.ap2.wlan.mac.dcf packetSentToPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent, packetBytes"
+vector 91 Roaming.ap2.wlan.mac.dcf packetSentToPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetSentToPeer)
+attr title "packets sent: unicast, packetBytes"
+vector 92 Roaming.ap2.wlan.mac.dcf packetSentToPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetSentToPeer)
+attr title "packets sent: multicast, packetBytes"
+vector 93 Roaming.ap2.wlan.mac.dcf packetSentToPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetSentToPeer)
+attr title "packets sent: broadcast , packetBytes"
+vector 94 Roaming.ap2.wlan.mac.dcf packetSentToPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetSentToPeer)
+attr title "packets sent: with retry, packetBytes"
+vector 95 Roaming.ap2.wlan.mac.dcf packetSentToPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetSentToPeer)
+attr title "packets sent: without retry, packetBytes"
+vector 96 Roaming.ap2.wlan.mac.dcf packetReceivedFromPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received, packetBytes"
+vector 97 Roaming.ap2.wlan.mac.dcf packetReceivedFromPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetReceivedFromPeer)
+attr title "packets received: unicast, packetBytes"
+vector 98 Roaming.ap2.wlan.mac.dcf packetReceivedFromPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetReceivedFromPeer)
+attr title "packets received: multicast, packetBytes"
+vector 99 Roaming.ap2.wlan.mac.dcf packetReceivedFromPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetReceivedFromPeer)
+attr title "packets received: broadcast, packetBytes"
+vector 100 Roaming.ap2.wlan.mac.dcf packetReceivedFromPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetReceivedFromPeer)
+attr title "packets received: with retry, packetBytes"
+vector 101 Roaming.ap2.wlan.mac.dcf packetReceivedFromPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetReceivedFromPeer)
+attr title "packets received: without retry, packetBytes"
+vector 102 Roaming.ap2.wlan.mac.dcf packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 103 Roaming.ap2.wlan.mac.dcf packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 104 Roaming.ap2.wlan.mac.dcf packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 105 Roaming.ap2.wlan.mac.dcf packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 106 Roaming.ap2.wlan.mac.dcf frameSequenceActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(frameSequenceStarted)-count(frameSequenceFinished))
+attr title "frame sequence active"
+vector 107 Roaming.ap2.wlan.mac.dcf datarateSelected:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "datarates selected"
+vector 108 Roaming.ap2.wlan.mac.rx nav:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source navChanged
+attr title "network allocation vector"
+vector 109 Roaming.ap2.wlan.mac packetSentToUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to upper layer, packetBytes"
+vector 110 Roaming.ap2.wlan.mac packetSentToLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to lower layer, packetBytes"
+vector 111 Roaming.ap2.wlan.mac packetReceivedFromUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from upper layer, packetBytes"
+vector 112 Roaming.ap2.wlan.mac packetReceivedFromLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from lower layer, packetBytes"
+vector 113 Roaming.ap2.wlan.mac packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 114 Roaming.ap2.wlan.mac packetDropIncorrectlyReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packet drops: incorrectly received, packetBytes"
+vector 115 Roaming.ap2.wlan.mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 116 Roaming.ap2.wlan.mac packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 117 Roaming.ap2.wlan.mac packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 118 Roaming.ap2.wlan.mac packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 119 Roaming.ap2.wlan.mac packetDropOther:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsOther(packetDropped)
+attr title "packet drops: other, packetBytes"
+vector 120 Roaming.ap2.wlan.radio radioMode:vector ETV
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+attr type enum
+vector 121 Roaming.ap2.wlan.radio receptionState:vector ETV
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+attr type enum
+vector 122 Roaming.ap2.wlan.radio transmissionState:vector ETV
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+attr type enum
+vector 123 Roaming.ap2.wlan.radio radioChannel:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioChannelChanged
+attr title "Radio channel"
+vector 124 Roaming.ap2.wlan packetDropInterfaceDown:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsInterfaceDown(packetDropped)
+attr title "packet drops: interface down, packetBytes"
+vector 125 Roaming.ap2.wlan packetDropNoCarrier:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNoCarrier(packetDropped)
+attr title "packet drops: no carrier, packetBytes"
+vector 126 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+vector 127 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+vector 128 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+vector 129 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+vector 130 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+vector 131 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+vector 132 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+vector 133 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue droppedPacketLengthsQueueOverflow:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetDropReasonIsQueueOverflow(packetDropped))
+attr title "dropped packet lengths: queue overflow"
+attr unit b
+vector 134 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue flowQueueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(demuxFlow(packetPulled))
+attr title "flow queueing times"
+attr unit s
+vector 135 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue flowIncomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPushStarted)))
+attr title "flow specific incoming data rate"
+attr unit bps
+vector 136 Roaming.meter.wlan[0].mac.dcf.channelAccess.pendingQueue flowOutgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPulled)))
+attr title "flow specific outgoing data rate"
+attr unit bps
+vector 137 Roaming.meter.wlan[0].mac.dcf.channelAccess.inProgressFrames queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetDequeued)
+attr title "queueing times"
+vector 138 Roaming.meter.wlan[0].mac.dcf.channelAccess.inProgressFrames queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(count(packetEnqueued) - count(packetDequeued))"
+attr title "queue length"
+vector 139 Roaming.meter.wlan[0].mac.dcf.channelAccess.contention backoffPeriodGenerated:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "backoff periods"
+vector 140 Roaming.meter.wlan[0].mac.dcf.channelAccess.contention backoffActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(backoffStarted)-count(backoffStopped))
+attr title "backoff active"
+vector 141 Roaming.meter.wlan[0].mac.dcf.channelAccess.contention stateChanged:vector ETV
+attr enum IDLE,DEFER,IFS_AND_BACKOFF
+attr interpolationmode none
+attr recordingmode vector
+attr title "contention state changed"
+attr type enum
+vector 142 Roaming.meter.wlan[0].mac.dcf.recipientMacDataService packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 143 Roaming.meter.wlan[0].mac.dcf.recoveryProcedure contentionWindowChanged:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr title "contention window"
+vector 144 Roaming.meter.wlan[0].mac.dcf packetSentToPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent, packetBytes"
+vector 145 Roaming.meter.wlan[0].mac.dcf packetSentToPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetSentToPeer)
+attr title "packets sent: unicast, packetBytes"
+vector 146 Roaming.meter.wlan[0].mac.dcf packetSentToPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetSentToPeer)
+attr title "packets sent: multicast, packetBytes"
+vector 147 Roaming.meter.wlan[0].mac.dcf packetSentToPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetSentToPeer)
+attr title "packets sent: broadcast , packetBytes"
+vector 148 Roaming.meter.wlan[0].mac.dcf packetSentToPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetSentToPeer)
+attr title "packets sent: with retry, packetBytes"
+vector 149 Roaming.meter.wlan[0].mac.dcf packetSentToPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetSentToPeer)
+attr title "packets sent: without retry, packetBytes"
+vector 150 Roaming.meter.wlan[0].mac.dcf packetReceivedFromPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received, packetBytes"
+vector 151 Roaming.meter.wlan[0].mac.dcf packetReceivedFromPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetReceivedFromPeer)
+attr title "packets received: unicast, packetBytes"
+vector 152 Roaming.meter.wlan[0].mac.dcf packetReceivedFromPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetReceivedFromPeer)
+attr title "packets received: multicast, packetBytes"
+vector 153 Roaming.meter.wlan[0].mac.dcf packetReceivedFromPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetReceivedFromPeer)
+attr title "packets received: broadcast, packetBytes"
+vector 154 Roaming.meter.wlan[0].mac.dcf packetReceivedFromPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetReceivedFromPeer)
+attr title "packets received: with retry, packetBytes"
+vector 155 Roaming.meter.wlan[0].mac.dcf packetReceivedFromPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetReceivedFromPeer)
+attr title "packets received: without retry, packetBytes"
+vector 156 Roaming.meter.wlan[0].mac.dcf packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 157 Roaming.meter.wlan[0].mac.dcf packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 158 Roaming.meter.wlan[0].mac.dcf packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 159 Roaming.meter.wlan[0].mac.dcf packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 160 Roaming.meter.wlan[0].mac.dcf frameSequenceActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(frameSequenceStarted)-count(frameSequenceFinished))
+attr title "frame sequence active"
+vector 161 Roaming.meter.wlan[0].mac.dcf datarateSelected:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "datarates selected"
+vector 162 Roaming.meter.wlan[0].mac.rx nav:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source navChanged
+attr title "network allocation vector"
+vector 163 Roaming.meter.wlan[0].mac packetSentToUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to upper layer, packetBytes"
+vector 164 Roaming.meter.wlan[0].mac packetSentToLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to lower layer, packetBytes"
+vector 165 Roaming.meter.wlan[0].mac packetReceivedFromUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from upper layer, packetBytes"
+vector 166 Roaming.meter.wlan[0].mac packetReceivedFromLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from lower layer, packetBytes"
+vector 167 Roaming.meter.wlan[0].mac packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 168 Roaming.meter.wlan[0].mac packetDropIncorrectlyReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packet drops: incorrectly received, packetBytes"
+vector 169 Roaming.meter.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 170 Roaming.meter.wlan[0].mac packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 171 Roaming.meter.wlan[0].mac packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 172 Roaming.meter.wlan[0].mac packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 173 Roaming.meter.wlan[0].mac packetDropOther:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsOther(packetDropped)
+attr title "packet drops: other, packetBytes"
+vector 174 Roaming.meter.wlan[0].radio radioMode:vector ETV
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+attr type enum
+vector 175 Roaming.meter.wlan[0].radio receptionState:vector ETV
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+attr type enum
+vector 176 Roaming.meter.wlan[0].radio transmissionState:vector ETV
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+attr type enum
+vector 177 Roaming.meter.wlan[0].radio minSnir:vector ETV
+attr recordingmode vector
+attr source minimumSnir(packetSentToUpper)
+attr title "Min SNIR"
+vector 178 Roaming.meter.wlan[0].radio radioChannel:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioChannelChanged
+attr title "Radio channel"
+vector 179 Roaming.meter.wlan[0] packetDropInterfaceDown:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsInterfaceDown(packetDropped)
+attr title "packet drops: interface down, packetBytes"
+vector 180 Roaming.meter.wlan[0] packetDropNoCarrier:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNoCarrier(packetDropped)
+attr title "packet drops: no carrier, packetBytes"
+vector 181 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+vector 182 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+vector 183 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+vector 184 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+vector 185 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+vector 186 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+vector 187 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+vector 188 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue droppedPacketLengthsQueueOverflow:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetDropReasonIsQueueOverflow(packetDropped))
+attr title "dropped packet lengths: queue overflow"
+attr unit b
+vector 189 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue flowQueueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(demuxFlow(packetPulled))
+attr title "flow queueing times"
+attr unit s
+vector 190 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue flowIncomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPushStarted)))
+attr title "flow specific incoming data rate"
+attr unit bps
+vector 191 Roaming.meter.wlan[1].mac.dcf.channelAccess.pendingQueue flowOutgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(flowPacketLength(demuxFlow(packetPulled)))
+attr title "flow specific outgoing data rate"
+attr unit bps
+vector 192 Roaming.meter.wlan[1].mac.dcf.channelAccess.inProgressFrames queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetDequeued)
+attr title "queueing times"
+vector 193 Roaming.meter.wlan[1].mac.dcf.channelAccess.inProgressFrames queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(count(packetEnqueued) - count(packetDequeued))"
+attr title "queue length"
+vector 194 Roaming.meter.wlan[1].mac.dcf.channelAccess.contention backoffPeriodGenerated:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "backoff periods"
+vector 195 Roaming.meter.wlan[1].mac.dcf.channelAccess.contention backoffActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(backoffStarted)-count(backoffStopped))
+attr title "backoff active"
+vector 196 Roaming.meter.wlan[1].mac.dcf.channelAccess.contention stateChanged:vector ETV
+attr enum IDLE,DEFER,IFS_AND_BACKOFF
+attr interpolationmode none
+attr recordingmode vector
+attr title "contention state changed"
+attr type enum
+vector 197 Roaming.meter.wlan[1].mac.dcf.recipientMacDataService packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 198 Roaming.meter.wlan[1].mac.dcf.recoveryProcedure contentionWindowChanged:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr title "contention window"
+vector 199 Roaming.meter.wlan[1].mac.dcf packetSentToPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent, packetBytes"
+vector 200 Roaming.meter.wlan[1].mac.dcf packetSentToPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetSentToPeer)
+attr title "packets sent: unicast, packetBytes"
+vector 201 Roaming.meter.wlan[1].mac.dcf packetSentToPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetSentToPeer)
+attr title "packets sent: multicast, packetBytes"
+vector 202 Roaming.meter.wlan[1].mac.dcf packetSentToPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetSentToPeer)
+attr title "packets sent: broadcast , packetBytes"
+vector 203 Roaming.meter.wlan[1].mac.dcf packetSentToPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetSentToPeer)
+attr title "packets sent: with retry, packetBytes"
+vector 204 Roaming.meter.wlan[1].mac.dcf packetSentToPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetSentToPeer)
+attr title "packets sent: without retry, packetBytes"
+vector 205 Roaming.meter.wlan[1].mac.dcf packetReceivedFromPeer:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received, packetBytes"
+vector 206 Roaming.meter.wlan[1].mac.dcf packetReceivedFromPeerUnicast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Unicast(packetReceivedFromPeer)
+attr title "packets received: unicast, packetBytes"
+vector 207 Roaming.meter.wlan[1].mac.dcf packetReceivedFromPeerMulticast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Multicast(packetReceivedFromPeer)
+attr title "packets received: multicast, packetBytes"
+vector 208 Roaming.meter.wlan[1].mac.dcf packetReceivedFromPeerBroadcast:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Broadcast(packetReceivedFromPeer)
+attr title "packets received: broadcast, packetBytes"
+vector 209 Roaming.meter.wlan[1].mac.dcf packetReceivedFromPeerWithRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211Retry(packetReceivedFromPeer)
+attr title "packets received: with retry, packetBytes"
+vector 210 Roaming.meter.wlan[1].mac.dcf packetReceivedFromPeerWithoutRetry:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source ieee80211NotRetry(packetReceivedFromPeer)
+attr title "packets received: without retry, packetBytes"
+vector 211 Roaming.meter.wlan[1].mac.dcf packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 212 Roaming.meter.wlan[1].mac.dcf packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 213 Roaming.meter.wlan[1].mac.dcf packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 214 Roaming.meter.wlan[1].mac.dcf packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 215 Roaming.meter.wlan[1].mac.dcf frameSequenceActive:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source warmup(count(frameSequenceStarted)-count(frameSequenceFinished))
+attr title "frame sequence active"
+vector 216 Roaming.meter.wlan[1].mac.dcf datarateSelected:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr title "datarates selected"
+vector 217 Roaming.meter.wlan[1].mac.rx nav:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source navChanged
+attr title "network allocation vector"
+vector 218 Roaming.meter.wlan[1].mac packetSentToUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to upper layer, packetBytes"
+vector 219 Roaming.meter.wlan[1].mac packetSentToLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets sent to lower layer, packetBytes"
+vector 220 Roaming.meter.wlan[1].mac packetReceivedFromUpper:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from upper layer, packetBytes"
+vector 221 Roaming.meter.wlan[1].mac packetReceivedFromLower:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr title "packets received from lower layer, packetBytes"
+vector 222 Roaming.meter.wlan[1].mac packetDrop:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropped
+attr title "packet drops, packetBytes"
+vector 223 Roaming.meter.wlan[1].mac packetDropIncorrectlyReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packet drops: incorrectly received, packetBytes"
+vector 224 Roaming.meter.wlan[1].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drops: not addressed to us, packetBytes"
+vector 225 Roaming.meter.wlan[1].mac packetDropQueueOverflow:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsQueueOverflow(packetDropped)
+attr title "packet drops: queue overflow, packetBytes"
+vector 226 Roaming.meter.wlan[1].mac packetDropRetryLimitReached:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsRetryLimitReached(packetDropped)
+attr title "packet drops: retry limit reached, packetBytes"
+vector 227 Roaming.meter.wlan[1].mac packetDropDuplicateDetected:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsDuplicateDetected(packetDropped)
+attr title "packet drops: duplicate detected, packetBytes"
+vector 228 Roaming.meter.wlan[1].mac packetDropOther:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsOther(packetDropped)
+attr title "packet drops: other, packetBytes"
+vector 229 Roaming.meter.wlan[1].radio radioMode:vector ETV
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+attr type enum
+vector 230 Roaming.meter.wlan[1].radio receptionState:vector ETV
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+attr type enum
+vector 231 Roaming.meter.wlan[1].radio transmissionState:vector ETV
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+attr type enum
+vector 232 Roaming.meter.wlan[1].radio minSnir:vector ETV
+attr recordingmode vector
+attr source minimumSnir(packetSentToUpper)
+attr title "Min SNIR"
+vector 233 Roaming.meter.wlan[1].radio radioChannel:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioChannelChanged
+attr title "Radio channel"
+vector 234 Roaming.meter.wlan[1] packetDropInterfaceDown:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsInterfaceDown(packetDropped)
+attr title "packet drops: interface down, packetBytes"
+vector 235 Roaming.meter.wlan[1] packetDropNoCarrier:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNoCarrier(packetDropped)
+attr title "packet drops: no carrier, packetBytes"
+177	27	0.087298987222	20521795.62864198
+177	61	0.287298987466	2705451.156600088
+177	95	0.487298987946	1683949.570957523
+177	131	0.68729898862	2185932.398872465
+177	167	0.887298989443	8526544.197020967
+177	201	1.08729899038	939194.161466107
+177	237	1.287298991399	537004.865760373
+177	273	1.487298992481	944532.7238610011
+177	309	1.687298993609	392717.52701765613
+177	343	1.887298994773	2316093.905968905
+177	377	2.087298995965	71123.96523450599
+177	411	2.287298997178	2582670.4509879914
+177	447	2.487298998409	16909.26452347969
+177	481	2.687298999653	90542.62598761769
+177	517	2.887299000909	333743.18863902654
+177	553	3.087299002174	1673223.3749709062
+177	587	3.287299003447	576102.2521448205
+177	623	3.487299004727	53207.91549409956
+177	657	3.687299006012	138029.15252519443
+177	691	3.887299007302	165961.0659687794
+177	725	4.087299008596	29862.370916253207
+177	759	4.287299009894	6007.595333010199
+177	795	4.487299011195	133114.12602139352
+177	831	4.687299012498	411743.4025040435
+177	865	4.887299013804	53161.30833225631
+177	899	5.087299015113	41074.54095509498
+177	933	5.287299016423	18241.898963170104
+177	967	5.487299017735	7624.617670963365
+177	1003	5.687299019048	3938.9430486582673
+177	1037	5.887299020363	5078.450449817795
+177	1071	6.087299021679	90833.93728845548
+177	1105	6.287299022996	3377.694923650534
+177	1139	6.487299024314	13021.387148939355
+177	1173	6.687299025633	20977.52260020531
+177	1207	6.887299026953	24187.614250137314
+177	1243	7.087299028274	36173.17662469792
+177	1277	7.287299029596	28682.925991074688
+177	1313	7.487299030918	5396.037248053856
+177	1347	7.687299032241	26972.01687769481
+177	1383	7.887299033564	32005.015525541727
+177	1419	8.087299034888	18224.78992925472
+177	1455	8.287299036212	21017.609587572708
+177	1491	8.487299037537	15739.563716116154
+177	1525	8.687299038862	8453.99663488504
+177	1559	8.887299040188	16115.617732198962
+177	1595	9.087299041514	4601.3369678237095
+177	1631	9.287299042841	14891.573531904365
+177	1665	9.487299044167	4226.862488871853
+177	1701	9.687299045494	1269.5690510907377
+177	1735	9.887299046822	21654.24719029021
+177	1769	10.087299048149	26366.324287095453
+177	1805	10.287299049477	8044.832161820482
+177	1839	10.487299050805	3126.4959014759975
+177	1875	10.687299052134	8083.119244127281
+177	1911	10.887299053462	2202.8262615901385
+177	1947	11.087299054791	23821.724416865552
+177	1983	11.28729905612	4574.733529163551
+177	2019	11.487299057449	2091.7934549649267
+177	2055	11.687299058778	10172.958211851508
+177	2089	11.887299060108	4463.424057209438
+177	2125	12.087299061438	1048.7538942517651
+177	2161	12.287299062767	4869.48420919901
+177	2197	12.487299064097	2928.657905494233
+177	2233	12.687299065427	4795.554470142488
+177	2269	12.887299066758	3475.213909248552
+177	2305	13.087299068088	5134.738090531368
+177	2341	13.287299069418	4695.383821855655
+177	2377	13.487299070749	3165.031356810723
+177	2413	13.68729907208	1055.2894808735716
+177	2449	13.88729907341	1825.5627433900097
+177	2485	14.087299074741	4036.7654584918537
+177	2555	14.487299077403	1106.5160893899297
+177	2591	14.687299078734	4811.8971688037545
+177	2627	14.887299080066	410.6761735706078
+177	2663	15.087299081397	704.4963510046982
+177	2699	15.287299082728	1025.2732580910015
+177	2735	15.48729908406	2300.0059047054374
+177	2805	15.887299086723	883.0818732886256
+177	2841	16.087299088054	4945.90411815556
+177	2877	16.287299089386	578.9905135460722
+177	2913	16.487299090718	1317.9591234430663
+177	2949	16.68729909205	2804.9553200737623
+177	2983	16.887299093382	16224.6585005952
+177	3019	17.087299094714	1819.1081914218205
+177	3055	17.287299096046	2958.338474160828
+177	3091	17.487299097378	1091.5872745508486
+177	3161	17.887299100042	775.7100627497871
+177	3197	18.087299101374	511.849929366112
+177	3233	18.287299102706	2435.7573366670645
+177	3267	18.487299104039	997.0790482647541
+177	3303	18.687299105371	894.0945128964892
+177	3339	18.887299106703	5309.540086568799
+177	3375	19.087299108036	1480.440512624384
+177	3411	19.287299109368	546.9143521742989
+177	3447	19.487299110701	702.7619017429716
+177	3483	19.687299112033	603.3134992560396
+177	3519	19.887299113366	687.6969855543658
+177	3589	20.287299116031	700.3577508768542
+177	3625	20.487299117364	1214.1673034665578
+177	3729	21.087299121362	2704.6559313701587
+177	3765	21.287299122695	1270.982926724179
+177	3869	21.887299126693	1344.5821013953682
+177	3939	22.287299129359	1478.9129961352523
+177	3975	22.487299130692	711.740283581067
+177	4011	22.687299132025	1747.6222471067654
+177	4047	22.887299133358	457.66069149339444
+177	4083	23.087299134691	611.4637912892538
+177	4119	23.287299136024	1149.6436205783732
+177	4155	23.487299137357	742.3055700841585
+177	4191	23.68729913869	359.21736385697
+177	4227	23.887299140023	2328.3765255124076
+177	4297	24.287299142689	539.8457218603986
+177	4333	24.487299144022	774.487811524849
+177	4403	24.887299146688	2146.3071589539313
+177	4507	25.487299150688	439.5100367131634
+177	4713	26.687299158688	2802.281714483506
+177	4749	26.887299160021	715.2773938753766
+177	4785	27.087299161354	327.7094413405745
+177	4957	28.087299168021	3224.9489994673418
+177	4993	28.287299169355	1294.1929436819032
+177	5029	28.487299170688	463.3028462976608
+177	5099	28.887299173355	1928.5470101506
+177	5135	29.087299174689	417.42763999536
+177	5341	30.28729918269	390.8498906316937
+177	5683	32.287299196025	375.09117296882266
+177	5720	32.487299197359	1405.4843997880898
+177	5819	33.087299197444	1048.2531540683171
+177	5885	33.487299197444	579.57090123389
+177	6079	34.687299197444	696.1775242682073
+177	6177	35.287299197444	327.68641019451474
+177	6211	35.487299197444	1606.1870786034603
+177	6597	37.887299197444	463.253146533664
+177	6631	38.087299197444	1032.4811896089745
+177	7049	40.687299197444	943.2699078599003
+177	7307	42.287299197444	357.8061330088901
+177	7373	42.687299197444	502.47889105082515
+177	7407	42.887299197444	549.1130817494895
+177	7633	44.287299197444	906.2904199614865
+177	7891	45.887299197444	838.1714717632433
+177	8053	46.887299197444	662.2800337034689
+177	8151	47.487299197444	455.3407537391393
+177	8441	49.287299197444	465.59812386763645
+177	8571	50.087299197444	343.548992438873
+177	8605	50.287299197444	464.4649001409496
+177	9055	53.087299197444	517.709565087364
+177	9249	54.287299197444	485.72308977742233
+177	9315	54.687299197444	418.21409674465286
+177	9509	55.887299197444	567.976178338153
+177	9575	56.287299197444	671.2809810210226
+177	9641	56.687299197444	569.4559093742495
+177	9771	57.487299197444	337.9396847843448
+177	9805	57.687299197444	375.81919428128475
+177	9871	58.087299197444	320.1520769706535
+177	10129	59.687299197444	447.3825928717714
+177	10195	60.087299197444	331.8297042885257
+177	10453	61.687299197444	601.300214200593
+177	10647	62.887299197444	338.78928345447804
+177	10777	63.687299197444	658.7998149975676
+177	10811	63.887299197444	727.7719415661679
+177	11005	65.087299197444	598.0002039293652
+177	11039	65.287299197444	3179.3506031444363
+177	11073	65.487299197444	344.5906999938023
+177	11363	67.287299197444	730.521388726611
+177	11525	68.287299197444	785.4013904874508
+177	11559	68.487299197444	510.0750598287736
+177	12041	71.487299197444	735.7500750478408
+177	12075	71.687299197444	355.451809266915
+177	12301	73.087299197444	340.10587734796945
+177	12335	73.287299197444	509.12949896793464
+177	12465	74.087299197444	328.18952158776005
+177	12627	75.087299197444	332.257640578629
+177	12757	75.887299197444	777.9939093942934
+177	12791	76.087299197444	373.63261315531827
+177	12985	77.287299197444	2053.032993937111
+177	13147	78.287299197444	521.2280106271444
+177	13245	78.887299197444	533.7299347787067
+177	13375	79.687299197444	392.4933334987001
+177	13537	80.687299197444	327.6679021772791
+177	13571	80.887299197444	339.07245619070426
+177	13605	81.087299197444	592.1074574860957
+177	13799	82.287299197444	509.6659607607229
+177	13865	82.687299197444	419.9350344194461
+177	13899	82.887299197444	1125.50062014321
+177	13933	83.087299197444	724.7285976868166
+177	14031	83.687299197444	745.3021600120744
+177	14193	84.687299197444	567.1578462945163
+177	14227	84.887299197444	329.8295620927298
+177	14293	85.287299197444	377.4238950566321
+177	14391	85.887299197444	446.1316682778085
+177	14713	87.887299197444	626.3339481613392
+177	14747	88.087299197444	765.1432863215531
+177	14813	88.487299197444	605.3140583596788
+177	14879	88.887299197444	439.80353536176244
+177	14913	89.087299197444	2576.366551026418
+177	15011	89.687299197444	3280.0206856872205
+177	15045	89.887299197444	498.4588333565636
+177	15079	90.087299197444	923.530354636569
+177	15177	90.687299197444	698.3663732236956
+177	15307	91.487299197444	1405.7886265877498
+177	15373	91.887299197444	657.9262387869392
+177	15439	92.287299197444	535.0479386855752
+177	15505	92.687299197444	761.1275430014638
+177	15539	92.887299197444	361.9393789439159
+177	15605	93.287299197444	390.7358940746824
+177	15639	93.487299197444	505.24927853165536
+177	15897	95.087299197444	1080.9428456107287
+177	15963	95.487299197444	373.09318111783244
+177	16189	96.887299197444	2259.3439928740413
+177	16255	97.287299197444	438.21395825770605
+177	16417	98.287299197444	1447.2426796094273
+177	16451	98.487299197444	340.6815797207806
+177	16485	98.687299197444	468.39870814048925
+177	16807	100.687299197444	1032.7400349474408
+177	16841	100.887299197444	508.10067119863805
+177	16907	101.287299197444	503.34653491589063
+177	17165	102.887299197444	795.8295432955977
+177	17231	103.287299197444	1306.001337940593
+177	17297	103.687299197444	327.02422737858984
+177	17395	104.287299197444	439.43234907639743
+177	17429	104.487299197444	1207.6754259409365
+177	17463	104.687299197444	485.1608194633683
+177	17529	105.087299197444	1527.6484808176044
+177	17595	105.487299197444	7456.5136056860765
+177	17693	106.087299197444	361.2912585955681
+177	17823	106.887299197444	463.6665366448999
+177	17857	107.087299197444	375.7775898536664
+177	17923	107.487299197444	409.46892412671957
+177	17989	107.887299197444	575.8685866562754
+177	18087	108.487299197444	389.41397432409764
+177	18345	110.087299197444	727.3594051579767
+177	18379	110.287299197444	728.9443226796866
+177	18477	110.887299197444	805.9943839574485
+177	18575	111.487299197444	802.4120494125011
+177	18609	111.687299197444	958.5443649429038
+177	18675	112.087299197444	1031.1200585689253
+177	18869	113.287299197444	1558.247623104754
+177	18903	113.487299197444	317.12187779709916
+177	19033	114.287299197444	842.8629797071503
+177	19323	116.087299197444	357.4310611709201
+177	19453	116.887299197444	555.6979919563123
+177	19519	117.287299197444	490.4598100587376
+177	19585	117.687299197444	3813.035749779359
+177	19843	119.287299197444	1372.0630282844745
+177	19877	119.487299197444	335.96320991478615
+177	19943	119.887299197444	362.45877560424583
+232	115	0.637116628967	707.6095820943785
+232	151	0.837116627633	442.0978023744316
+232	221	1.237116624966	382.129326578469
+232	257	1.437116623632	1724.7690296282801
+232	293	1.637116622299	347.1311877644332
+232	431	2.437116616965	1100.6414270456264
+232	501	2.837116614298	1631.1134928483395
+232	537	3.037116612964	587.1461430819963
+232	607	3.437116610297	462.8362937740591
+232	779	4.43711660363	1272.125954813376
+232	815	4.637116602296	3517.2716767983566
+232	987	5.63711659563	774.2397370519302
+232	1227	7.037116586297	2172.640265372315
+232	1297	7.43711658363	496.9557173314903
+232	1367	7.837116580964	10968.750298365454
+232	1403	8.037116579631	1164.2492649925803
+232	1439	8.237116578298	321.7158753304681
+232	1475	8.437116576965	345.8324328931694
+232	1579	9.037116572965	636.8553833870061
+232	1615	9.237116571632	785.7717126757943
+232	1685	9.637116568966	342.09247237940946
+232	1789	10.237116564967	1936.5396126895528
+232	1859	10.637116562302	414.0211857844476
+232	1895	10.837116560969	1509.848835938917
+232	1931	11.037116559636	351.48846484186726
+232	1967	11.237116558303	3347.3246151232934
+232	2003	11.43711655697	2102.049386493233
+232	2039	11.637116555638	448.19657361796465
+232	2109	12.037116552972	1464.5236298212512
+232	2145	12.23711655164	2818.892406041537
+232	2181	12.437116550307	1962.7089677370686
+232	2217	12.637116548974	502.7928635210186
+232	2253	12.837116547642	684.6763221530276
+232	2289	13.037116546309	6655.522483730172
+232	2325	13.237116544977	4687.17075907648
+232	2361	13.437116543644	321.7205282146508
+232	2397	13.637116542312	338.79027298779715
+232	2433	13.83711654098	853.9061328283963
+232	2469	14.037116539647	4593.457322738626
+232	2505	14.237116538315	1379.6495387791251
+232	2539	14.437116536983	470.4232063569121
+232	2575	14.637116535651	1578.7343192650799
+232	2611	14.837116534318	1168.2635200179523
+232	2647	15.037116532986	945.8728564837314
+232	2683	15.237116531654	900.0883559072219
+232	2719	15.437116530322	858.0528863227241
+232	2755	15.63711652899	1084.5703913918856
+232	2789	15.837116527658	1612.785518707193
+232	2825	16.037116526327	864.2979308411491
+232	2861	16.237116524995	2272.2176146162324
+232	2897	16.437116523663	2305.4846646008486
+232	2933	16.637116522332	14042.057669621085
+232	3003	17.037116519668	3051.614141738975
+232	3039	17.237116518337	2251.358800775819
+232	3075	17.437116517006	2742.0820952048603
+232	3111	17.637116515674	570.6845295788082
+232	3145	17.837116514343	1126.9595206311362
+232	3181	18.037116513012	1506.7447505058658
+232	3217	18.237116511681	3168.7982190168177
+232	3287	18.637116509019	9026.925820786666
+232	3323	18.837116507688	4772.113131969259
+232	3359	19.037116506358	1434.228130814554
+232	3395	19.237116505027	320.4889002131979
+232	3431	19.437116503697	11954.080620462153
+232	3467	19.637116502367	20390.04972851872
+232	3503	19.837116501036	1095.470554074038
+232	3539	20.037116499706	4099.325059785704
+232	3573	20.237116498376	498.5669300404529
+232	3609	20.437116497047	1802.7193714640412
+232	3645	20.637116495717	407.745335610891
+232	3679	20.837116494388	31911.10597170915
+232	3713	21.037116493058	7129.110856374971
+232	3749	21.237116491729	2258.5293569573373
+232	3785	21.4371164904	67366.47827703641
+232	3819	21.637116489071	3783.6307416497657
+232	3853	21.837116487743	100498.07300733337
+232	3889	22.037116486415	4791.944782881067
+232	3923	22.237116485087	9582.259838438711
+232	3959	22.437116483759	9215.095425089094
+232	3995	22.637116482431	5325.715916171742
+232	4031	22.837116481104	14360.380969422635
+232	4067	23.037116479777	5951.037658410763
+232	4103	23.23711647845	12648.865377560785
+232	4139	23.437116477124	7660.108637921333
+232	4175	23.637116475798	9222.3940904681
+232	4211	23.837116474472	6739.051804246353
+232	4247	24.037116473147	1898.7410778280878
+232	4281	24.237116471822	1295.7384278769096
+232	4317	24.437116470498	3297.4338155760793
+232	4353	24.637116469174	2440.6249363032293
+232	4387	24.83711646785	11603.296382845472
+232	4423	25.037116466528	12748.607284779002
+232	4457	25.237116465206	5772.19033938255
+232	4491	25.437116463884	13257.687805681562
+232	4527	25.637116462563	5315.8374166041685
+232	4561	25.837116461243	21318.556885009715
+232	4595	26.037116459924	56513.80402893555
+232	4629	26.237116458606	23796.257512396824
+232	4663	26.437116457289	80178.64133086574
+232	4697	26.637116455973	10448.941085361108
+232	4733	26.837116454659	44552.40934305847
+232	4769	27.037116453346	16586.94760994497
+232	4805	27.237116452034	8102.9704149713425
+232	4839	27.437116450724	24855.878099609898
+232	4873	27.637116449416	199660.05273920938
+232	4907	27.83711644811	82763.8199261851
+232	4941	28.037116446807	70391.83136987193
+232	4977	28.237116445507	4634.303881621426
+232	5013	28.437116444209	162109.77105618131
+232	5049	28.637116442916	53077.081281848696
+232	5083	28.837116441626	1235097.1498656645
+232	5119	29.037116440341	103914.53136937186
+232	5155	29.237116439063	32545.600242476547
+232	5189	29.43711643779	388304.38201165706
+232	5223	29.637116436526	124967.30786277504
+232	5257	29.837116435272	265437.2712639475
+232	5291	30.037116434029	1283642.192053952
+232	5325	30.2371164328	572369.5151029669
+232	5361	30.437116431589	2160509.0534239816
+232	5395	30.637116430401	1053910.1134488569
+232	5429	30.837116429241	396386.8926287673
+232	5463	31.037116428117	249980.90014127488
+232	5497	31.237116427042	1454677.1665443853
+232	5531	31.437116426031	2679198.6904635197
+232	5565	31.637116425107	6383855.681213867
+232	5599	31.837116424299	2697411.407783016
+232	5633	32.037116423647	41221236.61707983
+232	5667	32.237116423193	17014524.2607003
+232	5703	32.43711642298	1140365.3224688552
+232	5738	32.637116422966	265040.778866025
+232	5770	32.837116422966	9503793.025154341
+232	5802	33.037116422966	1423141.826087303
+232	5836	33.237116422966	6829512.403755064
+232	5868	33.437116422966	5175405.058304105
+232	5902	33.637116422966	2740177.829053966
+232	5934	33.837116422966	7669697.11321519
+232	5966	34.037116422966	9818036.401384993
+232	5998	34.237116422966	12130641.922989141
+232	6030	34.437116422966	8718461.864916047
+232	6062	34.637116422966	4144804.395430786
+232	6096	34.837116422966	8420777.585969087
+232	6128	35.037116422966	3477494.8860259913
+232	6160	35.237116422966	1658872.6405704494
+232	6194	35.437116422966	1165617.1900614153
+232	6228	35.637116422966	19848929.424174275
+232	6260	35.837116422966	3722596.664054432
+232	6292	36.037116422966	5896760.645795317
+232	6324	36.237116422966	2519126.812656892
+232	6356	36.437116422966	7733693.617844559
+232	6388	36.637116422966	16571683.053542834
+232	6420	36.837116422966	5289816.036688217
+232	6452	37.037116422966	5615796.785133728
+232	6484	37.237116422966	6236226.055126524
+232	6516	37.437116422966	17179062.74416419
+232	6548	37.637116422966	975477.1094163202
+232	6580	37.837116422966	2013552.7726774784
+232	6614	38.037116422966	2341084.70380727
+232	6648	38.237116422966	29025947.061535772
+232	6680	38.437116422966	1582357.8357755758
+232	6712	38.637116422966	4496790.597394004
+232	6744	38.837116422966	1382619.19987794
+232	6776	39.037116422966	5557829.9366612565
+232	6808	39.237116422966	9837677.35221036
+232	6840	39.437116422966	3836741.2786278366
+232	6872	39.637116422966	15146215.280981261
+232	6904	39.837116422966	7871683.712202953
+232	6936	40.037116422966	1094036.9926385107
+232	6968	40.237116422966	3127913.302899174
+232	7000	40.437116422966	25483433.959516067
+232	7032	40.637116422966	3776199.1804042966
+232	7066	40.837116422966	26650765.048396997
+232	7098	41.037116422966	11629066.817527903
+232	7130	41.237116422966	1226353.3677286096
+232	7162	41.437116422966	3274839.88096256
+232	7194	41.637116422966	1720620.74312501
+232	7226	41.837116422966	14163843.770219961
+232	7258	42.037116422966	3380750.4898756435
+232	7290	42.237116422966	9503211.66115447
+232	7324	42.437116422966	17394783.730059046
+232	7356	42.637116422966	14597562.59083497
+232	7390	42.837116422966	1750974.606372048
+232	7424	43.037116422966	13426454.3408611
+232	7456	43.237116422966	11894415.28124516
+232	7488	43.437116422966	4338117.972889672
+232	7520	43.637116422966	6570591.66275645
+232	7552	43.837116422966	2856779.6113195145
+232	7584	44.037116422966	44498881.05871211
+232	7616	44.237116422966	2254121.183903428
+232	7650	44.437116422966	5734716.601826191
+232	7682	44.637116422966	3253398.9157257276
+232	7714	44.837116422966	1096614.940373917
+232	7746	45.037116422966	2781432.692584484
+232	7778	45.237116422966	40765653.76595214
+232	7810	45.437116422966	54648830.07175107
+232	7842	45.637116422966	3474943.078095957
+232	7874	45.837116422966	766903.3374774745
+232	7908	46.037116422966	446009.96663244214
+232	7940	46.237116422966	1154226.6031391155
+232	7972	46.437116422966	993361.7176468249
+232	8004	46.637116422966	9205338.304974323
+232	8036	46.837116422966	3312333.176579831
+232	8070	47.037116422966	932664.7074094992
+232	8102	47.237116422966	11223504.592285749
+232	8134	47.437116422966	17557924.43491076
+232	8168	47.637116422966	3799651.7692418126
+232	8200	47.837116422966	2819114.981203733
+232	8232	48.037116422966	5710724.690951235
+232	8264	48.237116422966	23133800.481097758
+232	8296	48.437116422966	8291054.739872155
+232	8328	48.637116422966	12414643.025411595
+232	8360	48.837116422966	5569356.966871029
+232	8392	49.037116422966	563664.6622874605
+232	8424	49.237116422966	1811753.6979425796
+232	8458	49.437116422966	4493638.156083678
+232	8490	49.637116422966	11344074.546731293
+232	8522	49.837116422966	2199823.5778575996
+232	8554	50.037116422966	2942925.464937109
+232	8588	50.237116422966	15764654.260102957
+232	8622	50.437116422966	32942660.0804353
+232	8654	50.637116422966	9267868.891835677
+232	8686	50.837116422966	3132821.7382655903
+232	8718	51.037116422966	10610822.91875819
+232	8750	51.237116422966	1232378.8706178975
+232	8782	51.437116422966	7795067.177193228
+232	8814	51.637116422966	14199920.04092272
+232	8846	51.837116422966	26014646.937499512
+232	8878	52.037116422966	14582759.81003176
+232	8910	52.237116422966	89755134.94528657
+232	8942	52.437116422966	17657918.572070297
+232	8974	52.637116422966	5640115.259464255
+232	9006	52.837116422966	1506184.7842437602
+232	9038	53.037116422966	777160.1871724774
+232	9072	53.237116422966	6837009.118370246
+232	9104	53.437116422966	420029.8896581037
+232	9136	53.637116422966	4887566.469417192
+232	9168	53.837116422966	9180885.79753152
+232	9200	54.037116422966	3556982.923717111
+232	9232	54.237116422966	6147610.009403996
+232	9266	54.437116422966	2739475.3489713413
+232	9298	54.637116422966	1028880.1343576522
+232	9332	54.837116422966	2536247.657610028
+232	9364	55.037116422966	4598658.700685193
+232	9396	55.237116422966	7295627.771976235
+232	9428	55.437116422966	57102528.12411569
+232	9460	55.637116422966	1347322.9723434872
+232	9492	55.837116422966	1672918.9749276214
+232	9526	56.037116422966	14922505.416189896
+232	9558	56.237116422966	6859857.603745863
+232	9592	56.437116422966	3948793.605620719
+232	9624	56.637116422966	1239487.8076307017
+232	9658	56.837116422966	3900026.657324103
+232	9690	57.037116422966	6648644.56979319
+232	9722	57.237116422966	9465828.718030421
+232	9754	57.437116422966	7266241.099011634
+232	9788	57.637116422966	1181673.1627595078
+232	9822	57.837116422966	10381225.524187721
+232	9854	58.037116422966	9562142.929870883
+232	9888	58.237116422966	53913840.36024099
+232	9920	58.437116422966	59022783.10169905
+232	9952	58.637116422966	533115.1808582924
+232	9984	58.837116422966	6340192.302327174
+232	10016	59.037116422966	11441849.569160087
+232	10048	59.237116422966	3064087.567872581
+232	10080	59.437116422966	35138603.93694938
+232	10112	59.637116422966	8466823.79219474
+232	10146	59.837116422966	444776.8427603108
+232	10178	60.037116422966	10306532.340102345
+232	10212	60.237116422966	20159048.38172043
+232	10244	60.437116422966	1535818.5222641581
+232	10276	60.637116422966	9216116.168094575
+232	10308	60.837116422966	7497768.660297026
+232	10340	61.037116422966	1310888.2768440694
+232	10372	61.237116422966	5280123.9613622725
+232	10404	61.437116422966	802868.9226230282
+232	10436	61.637116422966	820598.3740354266
+232	10470	61.837116422966	7070565.957959628
+232	10502	62.037116422966	583983.0241887136
+232	10534	62.237116422966	14597783.5591079
+232	10566	62.437116422966	22114789.799958758
+232	10598	62.637116422966	10809506.04494777
+232	10630	62.837116422966	9927347.53133336
+232	10664	63.037116422966	4173113.7868004316
+232	10696	63.237116422966	2568059.1795327966
+232	10728	63.437116422966	391957.4552073407
+232	10760	63.637116422966	1372433.4629522692
+232	10794	63.837116422966	1960358.4549496856
+232	10828	64.037116422966	2639972.3106380156
+232	10860	64.237116422966	52613274.83497916
+232	10892	64.437116422966	4294293.878115346
+232	10924	64.637116422966	1216384.7195679094
+232	10956	64.837116422966	25343145.12120102
+232	10988	65.037116422966	3277668.0775821167
+232	11022	65.237116422966	4071968.7015554043
+232	11056	65.437116422966	2873825.153599383
+232	11090	65.637116422966	2281499.7209505425
+232	11122	65.837116422966	9072633.574750662
+232	11154	66.037116422966	8497940.76508837
+232	11186	66.237116422966	7706850.670950932
+232	11218	66.437116422966	701211.2894571375
+232	11250	66.637116422966	583046.9875160153
+232	11282	66.837116422966	1789656.188715616
+232	11314	67.037116422966	30221089.59349576
+232	11346	67.237116422966	8183674.652583199
+232	11380	67.437116422966	5890109.512591526
+232	11412	67.637116422966	1740083.4337035182
+232	11444	67.837116422966	5170448.437149192
+232	11476	68.037116422966	12240571.37806086
+232	11508	68.237116422966	2082995.87324661
+232	11542	68.437116422966	34389730.495921105
+232	11576	68.637116422966	2404055.74981984
+232	11608	68.837116422966	19298054.18459931
+232	11640	69.037116422966	8622644.68974504
+232	11672	69.237116422966	2071117.2625349935
+232	11704	69.437116422966	3251144.3073386964
+232	11736	69.637116422966	2832704.9384215875
+232	11768	69.837116422966	4702740.937223951
+232	11800	70.037116422966	18101872.895006977
+232	11832	70.237116422966	300394.9684999836
+232	11864	70.437116422966	1069951.7294664634
+232	11896	70.637116422966	1345790.157078194
+232	11928	70.837116422966	7974133.437607312
+232	11960	71.037116422966	4135644.0213161483
+232	11992	71.237116422966	8464486.732978182
+232	12024	71.437116422966	1310584.9823459075
+232	12058	71.637116422966	2735095.31270456
+232	12092	71.837116422966	45050242.87235136
+232	12124	72.037116422966	7110682.744454504
+232	12156	72.237116422966	50226995.85136598
+232	12188	72.437116422966	12646491.252784422
+232	12220	72.637116422966	12285996.345835928
+232	12252	72.837116422966	4372759.673646446
+232	12284	73.037116422966	27990586.496658873
+232	12318	73.237116422966	6007878.607287833
+232	12352	73.437116422966	7681034.2899046745
+232	12384	73.637116422966	2344567.427427068
+232	12416	73.837116422966	5960481.457374075
+232	12448	74.037116422966	1734818.3125155785
+232	12482	74.237116422966	7759577.691727996
+232	12514	74.437116422966	4534788.556289363
+232	12546	74.637116422966	24778714.121247172
+232	12578	74.837116422966	10290066.715558019
+232	12610	75.037116422966	1194112.9704961027
+232	12644	75.237116422966	2095911.8573125494
+232	12676	75.437116422966	8335284.271725883
+232	12708	75.637116422966	2919202.3639125
+232	12740	75.837116422966	45539714.37778372
+232	12774	76.037116422966	2508001.173947767
+232	12808	76.237116422966	15382618.539320752
+232	12840	76.437116422966	15762190.574078964
+232	12872	76.637116422966	5424349.314339283
+232	12904	76.837116422966	19539315.68342572
+232	12936	77.037116422966	2417083.530480078
+232	12968	77.237116422966	7374978.821892184
+232	13002	77.437116422966	804635.4342916331
+232	13034	77.637116422966	1071831.7403324246
+232	13066	77.837116422966	7992164.368268613
+232	13098	78.037116422966	3139515.33868478
+232	13130	78.237116422966	10378586.15719559
+232	13164	78.437116422966	8451119.534515608
+232	13196	78.637116422966	3212761.0822989987
+232	13228	78.837116422966	8518989.124598378
+232	13262	79.037116422966	31249977.617141847
+232	13294	79.237116422966	4652979.349823675
+232	13326	79.437116422966	3614547.0061831046
+232	13358	79.637116422966	4667353.196247731
+232	13392	79.837116422966	26479601.137524292
+232	13424	80.037116422966	1150089.0910209212
+232	13456	80.237116422966	1049392.0462266626
+232	13488	80.437116422966	34236412.96130211
+232	13520	80.637116422966	1746881.639176805
+232	13554	80.837116422966	2644797.6740853125
+232	13588	81.037116422966	1701785.273644396
+232	13622	81.237116422966	26158394.214657057
+232	13654	81.437116422966	35194772.33968713
+232	13686	81.637116422966	6077104.933614204
+232	13718	81.837116422966	15232421.949305164
+232	13750	82.037116422966	2721660.0696410434
+232	13782	82.237116422966	3743646.0182673195
+232	13816	82.437116422966	5656126.697102416
+232	13848	82.637116422966	1637532.2243991483
+232	13882	82.837116422966	50596281.57118385
+232	13916	83.037116422966	5250327.46193464
+232	13950	83.237116422966	958430.7407790078
+232	13982	83.437116422966	3033182.5742754983
+232	14014	83.637116422966	5225739.937964006
+232	14048	83.837116422966	1385052.2848369754
+232	14080	84.037116422966	14549869.758511102
+232	14112	84.237116422966	1400287.021584587
+232	14144	84.437116422966	19349735.977833174
+232	14176	84.637116422966	124917505.47255151
+232	14210	84.837116422966	1083037.042680293
+232	14244	85.037116422966	855043.9043030682
+232	14276	85.237116422966	15755256.982703995
+232	14310	85.437116422966	4192759.042564532
+232	14342	85.637116422966	13974122.784224836
+232	14374	85.837116422966	2756886.1502350136
+232	14408	86.037116422966	2384813.687587424
+232	14440	86.237116422966	23395862.220350917
+232	14472	86.437116422966	4272355.207396516
+232	14504	86.637116422966	144411612.75292474
+232	14536	86.837116422966	5550554.807981598
+232	14568	87.037116422966	21568654.11562987
+232	14600	87.237116422966	2895503.597702429
+232	14632	87.437116422966	1237208.6664582028
+232	14664	87.637116422966	4095341.9138231934
+232	14696	87.837116422966	6786608.611045663
+232	14730	88.037116422966	9093919.415843874
+232	14764	88.237116422966	38338659.00559054
+232	14796	88.437116422966	3621943.9803859447
+232	14830	88.637116422966	10613503.62239783
+232	14862	88.837116422966	22615541.647490975
+232	14896	89.037116422966	3004797.42336795
+232	14930	89.237116422966	6444991.07557329
+232	14962	89.437116422966	20740935.14682789
+232	14994	89.637116422966	6810868.770062812
+232	15028	89.837116422966	904207.8400791894
+232	15062	90.037116422966	9401872.90186612
+232	15096	90.237116422966	20696414.250411015
+232	15128	90.437116422966	4203864.629952207
+232	15160	90.637116422966	13230226.314776989
+232	15194	90.837116422966	30228285.877559558
+232	15226	91.037116422966	2313371.1674620863
+232	15258	91.237116422966	3797537.5845104787
+232	15290	91.437116422966	3315065.7472727927
+232	15324	91.637116422966	68561787.2012574
+232	15356	91.837116422966	12348339.412780266
+232	15390	92.037116422966	3694766.901002418
+232	15422	92.237116422966	4835110.779088197
+232	15456	92.437116422966	2039525.5420171346
+232	15488	92.637116422966	34447380.22716257
+232	15522	92.837116422966	15874759.587634074
+232	15556	93.037116422966	8691318.324098723
+232	15588	93.237116422966	6807611.045267894
+232	15622	93.437116422966	2835152.1758189243
+232	15656	93.637116422966	3515261.7708830955
+232	15688	93.837116422966	59151673.81417819
+232	15720	94.037116422966	4219164.784101083
+232	15752	94.237116422966	13146950.966451075
+232	15784	94.437116422966	1145367.376991643
+232	15816	94.637116422966	19049876.764729206
+232	15848	94.837116422966	5124880.18198664
+232	15880	95.037116422966	1798830.1098897434
+232	15914	95.237116422966	3118587.9618941047
+232	15946	95.437116422966	20646297.324850615
+232	15980	95.637116422966	64946183.66689786
+232	16012	95.837116422966	7917322.086352852
+232	16044	96.037116422966	10155564.785716375
+232	16076	96.237116422966	21458882.13632201
+232	16108	96.437116422966	2572489.2905208464
+232	16140	96.637116422966	1108842.901016407
+232	16172	96.837116422966	16661406.967156883
+232	16206	97.037116422966	11616111.634730844
+232	16238	97.237116422966	15872739.50655536
+232	16272	97.437116422966	7047526.518549319
+232	16304	97.637116422966	18737435.510959513
+232	16336	97.837116422966	1966502.1277217527
+232	16368	98.037116422966	7844131.385199757
+232	16400	98.237116422966	2407318.038878961
+232	16434	98.437116422966	2238555.934450553
+232	16468	98.637116422966	6706349.483020719
+232	16502	98.837116422966	5337715.725498589
+232	16534	99.037116422966	9023329.805998167
+232	16566	99.237116422966	931415.388970671
+232	16598	99.437116422966	6001529.580129337
+232	16630	99.637116422966	20515247.956268735
+232	16662	99.837116422966	17570608.576538783
+232	16694	100.037116422966	3315463.999092617
+232	16726	100.237116422966	23732264.921155363
+232	16758	100.437116422966	71233139.31390715
+232	16790	100.637116422966	2630528.593795729
+232	16824	100.837116422966	700246.8122297913
+232	16858	101.037116422966	5458603.100635331
+232	16890	101.237116422966	4247904.889526349
+232	16924	101.437116422966	20775022.205363933
+232	16956	101.637116422966	935328.7320585308
+232	16988	101.837116422966	6997581.999913617
+232	17020	102.037116422966	25176604.022781122
+232	17052	102.237116422966	13823255.746804288
+232	17084	102.437116422966	868324.4683042878
+232	17116	102.637116422966	507350.4520101303
+232	17148	102.837116422966	19027554.70392157
+232	17182	103.037116422966	4526612.478574872
+232	17214	103.237116422966	12239611.114459231
+232	17248	103.437116422966	379027.68787790183
+232	17280	103.637116422966	3082660.157754084
+232	17314	103.837116422966	11666353.648622135
+232	17346	104.037116422966	2061385.2690564774
+232	17378	104.237116422966	12724817.65152866
+232	17412	104.437116422966	35684922.730525196
+232	17446	104.637116422966	1573374.8699395459
+232	17480	104.837116422966	2914552.7830142654
+232	17512	105.037116422966	19161332.07801638
+232	17546	105.237116422966	4301860.748689999
+232	17578	105.437116422966	22422158.957803022
+232	17612	105.637116422966	12202910.757166537
+232	17644	105.837116422966	22457888.891626447
+232	17676	106.037116422966	5075941.89649734
+232	17710	106.237116422966	12553641.60531372
+232	17742	106.437116422966	4948918.516826603
+232	17774	106.637116422966	1815672.6871678557
+232	17806	106.837116422966	43865259.40645687
+232	17840	107.037116422966	13732488.057341103
+232	17874	107.237116422966	3594026.9637697586
+232	17906	107.437116422966	2228946.506356196
+232	17940	107.637116422966	1139547.9395268497
+232	17972	107.837116422966	6508528.904266778
+232	18006	108.037116422966	5433343.975094359
+232	18038	108.237116422966	4001898.385086953
+232	18070	108.437116422966	13738609.231060905
+232	18104	108.637116422966	2016053.0634962318
+232	18136	108.837116422966	348348.0582777328
+232	18168	109.037116422966	9888031.475136785
+232	18200	109.237116422966	8679839.369951328
+232	18232	109.437116422966	43570319.59428641
+232	18264	109.637116422966	7399705.164877902
+232	18296	109.837116422966	3549754.9047482605
+232	18328	110.037116422966	14987757.507374598
+232	18362	110.237116422966	4202082.557062759
+232	18396	110.437116422966	166513.17367267024
+232	18428	110.637116422966	2376813.6726077762
+232	18460	110.837116422966	1604376.54630076
+232	18494	111.037116422966	14702297.717734171
+232	18526	111.237116422966	36139110.54522639
+232	18558	111.437116422966	3056205.802108611
+232	18592	111.637116422966	2525956.819295301
+232	18626	111.837116422966	4470878.917742583
+232	18658	112.037116422966	277577.4547516567
+232	18692	112.237116422966	4559544.163496993
+232	18724	112.437116422966	62944940.9815384
+232	18756	112.637116422966	48950942.86888076
+232	18788	112.837116422966	4677398.414139949
+232	18820	113.037116422966	1910775.5210534644
+232	18852	113.237116422966	5221129.2029797025
+232	18886	113.437116422966	24545660.899372853
+232	18920	113.637116422966	66381464.8409513
+232	18952	113.837116422966	1722689.0790783828
+232	18984	114.037116422966	3789605.3480592184
+232	19016	114.237116422966	6375771.066541231
+232	19050	114.437116422966	6502294.980077349
+232	19082	114.637116422966	5692872.651751319
+232	19114	114.837116422966	827946.2308742127
+232	19146	115.037116422966	8661829.174320703
+232	19178	115.237116422966	1983164.9264665898
+232	19210	115.437116422966	4312332.904019345
+232	19242	115.637116422966	2570024.2711018575
+232	19274	115.837116422966	3346513.526372376
+232	19306	116.037116422966	3342400.7005779524
+232	19340	116.237116422966	2198651.2009234037
+232	19372	116.437116422966	16875228.370839883
+232	19404	116.637116422966	4519140.817645796
+232	19436	116.837116422966	22173530.984596934
+232	19470	117.037116422966	5748507.51724917
+232	19502	117.237116422966	1819335.2547375986
+232	19536	117.437116422966	15350311.584775046
+232	19568	117.637116422966	12009608.08976254
+232	19602	117.837116422966	1349611.291018421
+232	19634	118.037116422966	10105522.469970254
+232	19666	118.237116422966	2385377.483026692
+232	19698	118.437116422966	58156317.88084011
+232	19730	118.637116422966	2572508.553643347
+232	19762	118.837116422966	9111083.55541013
+232	19794	119.037116422966	977454.5989598846
+232	19826	119.237116422966	3177127.697083092
+232	19860	119.437116422966	3449783.7530924696
+232	19894	119.637116422966	1291825.483247985
+232	19926	119.837116422966	6936008.267449906
+

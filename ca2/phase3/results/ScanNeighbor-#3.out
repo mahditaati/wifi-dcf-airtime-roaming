@@ -1,0 +1,8 @@
+** Event #0   t=0   Elapsed: 1.9e-05s (0m 00s)  0% completed  (0% total)
+     Speed:     ev/sec=0   simsec/sec=0   ev/simsec=0
+     Messages:  created: 57   present: 57   in FES: 6   Memory (RSS): 64.7812MiB
+** Event #193224   t=120   Elapsed: 0.469284s (0m 00s)  100% completed  (100% total)
+     Speed:     ev/sec=411755   simsec/sec=255.717   ev/simsec=1610.2
+     Messages:  created: 185596   present: 65   in FES: 8   Memory (RSS): 66.5312MiB
+
+<!> Simulation time limit reached -- at t=120s, event #193224
