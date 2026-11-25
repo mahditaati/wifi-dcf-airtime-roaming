@@ -33,3 +33,6 @@ CA2.pdf
 
 # Qtenv per-user GUI state
 .qtenvrc
+
+# HTML intermediate of report/build_pdf.py
+report/report.html
