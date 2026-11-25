@@ -49,7 +49,7 @@ All numbers in this section are extracted from `results/Timing-#0.elog` by the c
 
 ![Screenshot 1: Sequence Chart of Timing-#0.elog (ap and host[0], linear timeline, 2–3 exchanges with DIFS, backoff, DATA, SIFS, ACK)](figures/s1_timing_sequence_chart.png)
 
-**Q3-1.** Scenario parameters (802.11a, 20 MHz channel; checked in Qtenv on `host[0].wlan.mac.dcf.channelAccess` and `...contention` — in the `.sca` file `cwMin = -1` means "default of the PHY mode"):
+**Q3-1.** Scenario parameters (802.11a, 20 MHz channel). The module parameters `cwMin`, `cwMax` and `difsn` of `host[0].wlan.mac.dcf.channelAccess` are `-1` (recorded so in `results/Timing-#0.sca`), which in INET means "take the value of the PHY mode"; the 802.11a OFDM mode gives the values below, and the eventlog timings of Q3-2 confirm each of them (SIFS = 16.0 µs, DIFS = 34.0 µs, every idle gap minus DIFS is a whole number of 9 µs slots, largest k = 15):
 
 | Parameter | Value |
 |---|---|
@@ -140,7 +140,7 @@ Run with `opp_runall -j8 inet -u Cmdenv -n .. -c Sweep omnetpp.ini` (50 runs).
 
 ### 1-4 Hidden terminal and RTS/CTS
 
-**Q3-8.** Transmit power 20 mW = 13.01 dBm and the center frequency of channel 8 is 5.17 GHz (both checked in Qtenv on `radio.transmitter`), so λ = c/f = 5.80 cm. With free space $P_r = P_t(\lambda/4\pi d)^2$:
+**Q3-8.** Transmit power: `radio.transmitter.power` = 20 mW = 13.01 dBm. Center frequency: the radio uses band "5 GHz (20 MHz)", channel 8, and INET's `Ieee80211Transmitter` sets the carrier from the band at run time: $f = 5\,\text{GHz} + 10\,\text{MHz} + 20\,\text{MHz}\cdot 8 = 5.17$ GHz. (Careful in Qtenv: the NED parameter `centerFrequency` still shows its unused default 2.412 GHz, also in the `.sca`; the frequency actually used is the one in the analog model of each transmitted signal, 5.17 GHz.) So λ = c/f = 5.80 cm. With free space $P_r = P_t(\lambda/4\pi d)^2$:
 - At the AP (d = 100 m): **−73.71 dBm** > −77 dBm ⇒ received and sensed.
 - At the other station (d = 200 m): **−79.73 dBm** < −77 dBm ⇒ neither received nor does it mark the channel busy.
 So the AP hears both, but the stations are hidden from each other. Throughput predictions: rows P1-5 to P1-7.
@@ -186,7 +186,7 @@ Simulation vs. prediction and the fixed-overhead model of Q3-10:
 
 | # | Prediction | Reasoning | Simulation result | Reason for difference |
 |---|---|---|---|---|
-| P2-1 | MPDU = 864 B; $T_{DATA}$ = 792 / 216 µs; $T_{ACK}$ = 44 / 28 µs (slow / fast). | UDP, IP, LLC/SNAP, MAC and FCS headers on top of L; ACK at the highest mandatory rate (6, 12, 24) not above the data rate: 9 ⇒ 6 and 36 ⇒ 24. | Signal lengths on the medium: slow data 6972 bits (193 symbols × 36 + 24), fast data 7080 bits (49 × 144 + 24), slow ACK 168 bits (6 × 24 + 24), fast ACK 216 bits ⇒ **792 / 216 / 44 / 28 µs** ✔. | Correct. The signal lengths constrain the MPDU to 862–865 bytes, consistent with 864; the header list is to be confirmed in Qtenv. |
+| P2-1 | MPDU = 864 B; $T_{DATA}$ = 792 / 216 µs; $T_{ACK}$ = 44 / 28 µs (slow / fast). | UDP, IP, LLC/SNAP, MAC and FCS headers on top of L; ACK at the highest mandatory rate (6, 12, 24) not above the data rate: 9 ⇒ 6 and 36 ⇒ 24. | Signal lengths on the medium: slow data 6972 bits (193 symbols × 36 + 24), fast data 7080 bits (49 × 144 + 24), slow ACK 168 bits (6 × 24 + 24), fast ACK 216 bits ⇒ **792 / 216 / 44 / 28 µs** ✔. | Correct. The signal lengths constrain the MPDU to 862–865 bytes, consistent with 864; screenshot 5 confirms it exactly (a full queue holds 50 pk = 43200 B = 50 × 864 B). |
 | P2-2 | **Uplink**: throughput of all five stations nearly **equal**, about **2.5 Mbps** (total about 12.4); the slow station uses about 3.3 times the airtime of each fast station; Jain of throughput ≈ 1 and Jain of airtime ≈ 0.72. | On average DCF gives every station an **equal number of transmit opportunities**, not equal time; so equal frame counts, with 852 µs of airtime per slow frame vs. 260 µs per fast frame. The total was estimated with the slotted model, $\hat\tau(5)=0.073$ from Phase 1, and an average collision length (collisions involving the slow frame are long). | Total **12.44 ± 0.10 Mbps**; slow **2.20 ± 0.06**, fast stations 2.41 to 2.67; $a_{slow}$ = 0.293, $a_{fast}$ ≈ 0.10; Jain of throughput **0.994**, Jain of airtime **0.778**. | The total and the anomaly were predicted correctly (total off by 0.5%). But the slow station sends about 15% fewer frames than the fast ones, although its collision probability is the same as theirs (0.27 vs. 0.26); i.e. it gets **fewer attempts** (3438 vs. 3887 first attempts). Likely explanation: in a collision that involves the slow station, the slow frame is always the longest; the colliding fast station's ACK timeout expires in the middle of the slow frame and it starts contending right after the medium becomes idle, whereas the slow station only starts waiting for its ACK at the end of its own frame and returns to contention later. The model's "equal opportunity" assumption is slightly violated here, which raises the airtime Jain from 0.72 to 0.78. |
 | P2-3 | **DownlinkFifo**: **2.67 Mbps** per station, total **13.34 Mbps**; $a_{slow}$ = 0.355 and $a_{fast}$ = 0.108; the slow station takes **45%** of the busy airtime; Jain of throughput ≈ 1 and Jain of airtime ≈ **0.72**. | Only the AP sends wireless data, so there are no collisions (ACKs come after SIFS and nobody contends during SIFS). A shared FIFO with equal input ⇒ equal frame counts ⇒ $S = 8L/\sum_j c_j = 6400/2399.5$. | **2.67 Mbps** per station (2.65 to 2.68), total **13.34 ± 0.02**; $a_{slow}$ = 0.355, $a_{fast}$ ≈ 0.108; slow station's share of the busy airtime **0.450**; Jain of throughput 0.9999, Jain of airtime **0.719**; no retransmissions at the AP (0 of 20840). | ✔ Formula vs. simulation differ by **0.01%**. All model assumptions hold here: a single sender (no collisions), the FIFO gives equal frame counts, and the mean k over thousands of frames is 7.5. |
 | P2-4 | Without the slow station (4 fast), each fast station would get **4.43 Mbps** ⇒ the slow station reduces each fast station's throughput by **39.7%**. | The same formula with $\sum_j c_j = 4 \times 361.5$. | Formula: 4.43 Mbps (no separate run). | The 39.7% reduction is a result of the formula; since the formula was accurate to 0.01% with the slow station present, it is reliable for 4 fast stations too. In the low-load experiment (P2-7), where the slow station is practically absent, the fast stations got **4.42 Mbps**, confirming this number. |
@@ -396,7 +396,7 @@ With probeDelay = 100 ms, minChannelTime = 150 ms, maxChannelTime = 300 ms and $
 
 Code: notebook section 3-2. Survey runs: 3; only beacons received while walking (t ≤ D/v = 32.5 s).
 
-**Q5-4 — received power vs distance.** $P\,[\text{dBm}] = 10\log_{10}(\text{minSnir}) + N$ with $N = -110$ dBm (INET `Ieee80211ScalarRadioMedium` default background noise; with only one transmitter on each channel the SNIR's denominator is just the noise).
+**Q5-4 — received power vs distance.** $P\,[\text{dBm}] = 10\log_{10}(\text{minSnir}) + N$ with $N = -110$ dBm: the parameter `radioMedium.backgroundNoise.power` (INET `Ieee80211ScalarRadioMedium` default, recorded as `-110dBm` in `results/Survey-#0.sca`); with only one transmitter on each channel the SNIR's denominator is just this noise. Check: with this N the beacons within 10 m of the AP scatter around the mean curve with mean −0.8 dB (table below), so N is consistent with the channel model.
 
 ![survey power vs distance](../ca2/phase3/phase3_survey_power.png)
 
@@ -433,6 +433,12 @@ State diagram (drawn before the first Phase 3 run; `ca2/phase3/state_diagram.py`
 - Handover starts only if the current AP's estimate is below the threshold T, and happens only if the other AP's estimate is at least H dB above the current one.
 - No beacon from the current AP for 3.5 BI ⇒ DISCONNECTED (as in INET); from there the station associates with the AP whose estimate is larger when the next beacon arrives.
 - The two Survey traces are merged by time and fed one beacon at a time (the meter's two radios are an idealization: a real single-radio station would have to leave its channel to hear the other AP).
+
+**Q5-6 — predictions before the first run of the state machine** (rows P3-6 and P3-7, committed in `c3a2844` together with the diagram above, before any Phase 3 run):
+- (a) N = 1, H = 0: about **30 handovers** in one pass (heavy ping-pong), because without smoothing each decision compares two single beacons whose difference has σ√2 ≈ 7 dB of noise.
+- (b) H = 6 dB, no noise, ignoring the 2 m offset: with $d_1 = x$ and $d_2 = D - x$ the mean powers differ by $\bar P_2 - \bar P_1 = 10\alpha\log_{10}\dfrac{x}{D-x}$ (the $P_t - PL(d_0)$ terms cancel; the two channels' $PL(d_0)$ differ by only $20\log_{10}(5070/5030) = 0.07$ dB). The handover happens when this difference reaches H:
+$$10\alpha\log_{10}\frac{x}{D-x} = H \;\Rightarrow\; x_H = D\,\frac{10^{H/(10\alpha)}}{1 + 10^{H/(10\alpha)}}$$
+With D = 65 m, α = 3, H = 6 dB: $10^{0.2} = 1.585$ ⇒ **x = 39.9 m**, 7.4 m past the middle (for H = 0 it is D/2 = 32.5 m). Results: last column of the prediction table and Q5-7 below.
 
 **Implementation:** `roam(trace, T, H, N)` in `ca2/phase3/model.py` (written with the predictions); the notebook merges the two Survey radios' beacons by time (meter `wlan[0]` = channel 1 = ap1, `wlan[1]` = channel 3 = ap2) and feeds them one at a time. *Fix after the runs:* the version used for the predictions counted a re-association with the **same** AP after a beacon-loss disconnection as a handover; it now only counts a change of AP and labels each handover "rule" (T/H test) or "loss" (disconnection). On the Survey data this did not change any count.
 
