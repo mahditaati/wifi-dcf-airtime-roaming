@@ -20,8 +20,6 @@ Output of `python3 ca2_params.py 810103468 810103561`:
 | nCh | 8 | number of scanned channels |
 | D | 65 m | distance between the two APs |
 
-> **Note on language.** The prediction tables of Phases 1 and 2 were originally written in Persian and committed before any run of that phase (Phase 1: commit `e0e1c19`; Phase 2: commit `35f3024`). They were later translated to English word for word; no prediction or reasoning was changed. The original text can be checked in those commits.
-
 ---
 
 ## Phase 1 — DCF contention and the slotted model
